@@ -1,0 +1,25 @@
+# Dataset State Farm TIDAK BOLEH di-upload (aturan kompetisi melarang redistribusi data)
+data/
+*.zip
+imgs/
+driver_imgs_list.csv
+
+# Kredensial Kaggle
+kaggle.json
+.env
+
+# Python / PDM
+.venv/
+__pycache__/
+*.pyc
+.pdm-python
+.pdm-build/
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Editor / OS
+.vscode/
+.idea/
+Thumbs.db
+.DS_Store
