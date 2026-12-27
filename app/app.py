@@ -17,9 +17,6 @@ app = Flask(__name__)
 app.config["MAX_CONTENT_LENGTH"] = 8 * 1024 * 1024 + 10_000  # batas foto 8 MB, sisanya untuk isian form lain
 app.json.sort_keys = False  # urutan model di tabel = urutan di metrics.json (ensemble paling bawah)
 
-# Model dimuat di latar belakang, supaya deteksi pertama tidak lama
-threading.Thread(target=inference.muat_semua, daemon=True).start()
-
 app.jinja_env.filters.update(pct=analisis.pct, angka=analisis.angka, kecil=analisis.kecil)
 
 
@@ -99,4 +96,6 @@ def terlalu_besar(_):
 
 
 if __name__ == "__main__":
+    # Model dimuat di latar belakang, supaya deteksi pertama tidak lama
+    threading.Thread(target=inference.muat_semua, daemon=True).start()
     app.run(host="127.0.0.1", port=int(os.environ.get("PORT", 5000)))
