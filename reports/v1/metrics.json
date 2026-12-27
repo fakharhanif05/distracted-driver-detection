@@ -1,0 +1,130 @@
+{
+  "dummy": false,
+  "dataset": "State Farm Distracted Driver Detection (Kaggle)",
+  "versions": {
+    "tensorflow": "2.21.0",
+    "keras": "3.13.2"
+  },
+  "split": {
+    "train_drivers": [
+      "p015",
+      "p016",
+      "p021",
+      "p022",
+      "p024",
+      "p035",
+      "p041",
+      "p042",
+      "p045",
+      "p047",
+      "p051",
+      "p052",
+      "p056",
+      "p061",
+      "p064",
+      "p066",
+      "p072",
+      "p081"
+    ],
+    "val_drivers": [
+      "p012",
+      "p014",
+      "p039",
+      "p049"
+    ],
+    "test_drivers": [
+      "p002",
+      "p026",
+      "p050",
+      "p075"
+    ],
+    "n_train": 15538,
+    "n_val": 3361,
+    "n_test": 3525
+  },
+  "models": {
+    "mobilenetv2": {
+      "accuracy": 0.6494,
+      "f1_macro": 0.6396,
+      "f1_per_class": [
+        0.6449,
+        0.6352,
+        0.5949,
+        0.7924,
+        0.682,
+        0.9512,
+        0.3644,
+        0.8258,
+        0.4403,
+        0.4649
+      ],
+      "params": 2270794,
+      "size_mb": 23.09,
+      "latency_ms_cpu": 187.9,
+      "train_time_min": 20.1
+    },
+    "efficientnetb0": {
+      "accuracy": 0.6338,
+      "f1_macro": 0.6371,
+      "f1_per_class": [
+        0.4152,
+        0.7245,
+        0.5593,
+        0.9118,
+        0.6854,
+        0.8687,
+        0.6132,
+        0.704,
+        0.4648,
+        0.4244
+      ],
+      "params": 4062381,
+      "size_mb": 33.51,
+      "latency_ms_cpu": 330.1,
+      "train_time_min": 23.5
+    },
+    "ensemble": {
+      "accuracy": 0.6885,
+      "f1_macro": 0.6854,
+      "f1_per_class": [
+        0.5762,
+        0.7566,
+        0.5839,
+        0.8991,
+        0.734,
+        0.9487,
+        0.65,
+        0.7692,
+        0.5293,
+        0.4069
+      ],
+      "params": 6333175,
+      "size_mb": 56.6,
+      "latency_ms_cpu": 518.0,
+      "train_time_min": 43.6
+    }
+  },
+  "ensemble": {
+    "method": "soft voting (rata-rata probabilitas)",
+    "members": [
+      "mobilenetv2",
+      "efficientnetb0"
+    ],
+    "weights": [
+      0.5,
+      0.5
+    ],
+    "analysis": {
+      "agreement": 0.6045,
+      "acc_when_agree": 0.809,
+      "acc_when_disagree": 0.5043,
+      "both_correct": 0.4891,
+      "only_correct": {
+        "mobilenetv2": 0.1603,
+        "efficientnetb0": 0.1447
+      },
+      "both_wrong": 0.206,
+      "oracle_accuracy": 0.794
+    }
+  }
+}

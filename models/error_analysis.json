@@ -1,0 +1,88 @@
+{
+  "version": 2,
+  "accuracy": 0.9155,
+  "n_test": 3525,
+  "n_wrong": 298,
+  "pairs": [
+    {
+      "true": "c9",
+      "pred": "c8",
+      "count": 71,
+      "share_of_class": 0.2399,
+      "share_of_errors": 0.2383,
+      "cause": "99% kesalahan ini dari satu pengemudi (p050), jadi kemungkinan model belum terbiasa dengan orang atau mobilnya. Selain itu, kepala sama-sama tidak menghadap ke jalan",
+      "solution": "Tambah variasi pengemudi dan mobil di data latih"
+    },
+    {
+      "true": "c9",
+      "pred": "c0",
+      "count": 70,
+      "share_of_class": 0.2365,
+      "share_of_errors": 0.2349,
+      "cause": "73% kesalahan ini dari satu pengemudi (p002), jadi kemungkinan model belum terbiasa dengan orang atau mobilnya. Selain itu, kedua tangan sama-sama di setir, bedanya hanya arah kepala",
+      "solution": "Tambah variasi pengemudi dan mobil di data latih"
+    },
+    {
+      "true": "c0",
+      "pred": "c9",
+      "count": 34,
+      "share_of_class": 0.0829,
+      "share_of_errors": 0.1141,
+      "cause": "97% kesalahan ini dari satu pengemudi (p026), jadi kemungkinan model belum terbiasa dengan orang atau mobilnya. Selain itu, kedua tangan sama-sama di setir, bedanya hanya arah kepala",
+      "solution": "Tambah variasi pengemudi dan mobil di data latih"
+    },
+    {
+      "true": "c6",
+      "pred": "c3",
+      "count": 23,
+      "share_of_class": 0.0613,
+      "share_of_errors": 0.0772,
+      "cause": "100% kesalahan ini dari satu pengemudi (p050), jadi kemungkinan model belum terbiasa dengan orang atau mobilnya",
+      "solution": "Tambah variasi pengemudi dan mobil di data latih"
+    },
+    {
+      "true": "c6",
+      "pred": "c8",
+      "count": 21,
+      "share_of_class": 0.056,
+      "share_of_errors": 0.0705,
+      "cause": "71% kesalahan ini dari satu pengemudi (p002), jadi kemungkinan model belum terbiasa dengan orang atau mobilnya. Selain itu, tangan sama-sama di dekat wajah",
+      "solution": "Tambah variasi pengemudi dan mobil di data latih"
+    }
+  ],
+  "risk": {
+    "missed_danger": {
+      "count": 2,
+      "share": 0.0011217049915872126
+    },
+    "false_alarm": {
+      "count": 10,
+      "share": 0.024390243902439025
+    },
+    "risk_accuracy": 0.9478014184397163
+  },
+  "uncertain_rule": {
+    "flagged": 0.1500709219858156,
+    "acc_flagged": 0.7164461247637051,
+    "acc_unflagged": 0.9506008010680908,
+    "errors_caught": 0.5033557046979866
+  },
+  "confident_wrong": {
+    "threshold": 0.9,
+    "count": 10,
+    "share_of_errors": 0.03355704697986577
+  },
+  "driver_photos": {"p002": 725, "p026": 1196, "p050": 790, "p075": 814},
+  "confusion": [
+    [361, 1, 0, 0, 9, 0, 0, 0, 5, 34],
+    [0, 322, 1, 0, 0, 0, 0, 0, 6, 0],
+    [0, 0, 352, 0, 0, 0, 0, 0, 1, 0],
+    [1, 1, 0, 381, 1, 0, 0, 0, 2, 1],
+    [1, 0, 8, 7, 363, 0, 1, 0, 2, 0],
+    [6, 0, 0, 0, 0, 369, 0, 0, 0, 1],
+    [0, 0, 8, 23, 0, 0, 322, 0, 21, 1],
+    [0, 0, 0, 0, 0, 0, 0, 330, 2, 0],
+    [3, 0, 0, 0, 0, 0, 0, 1, 281, 0],
+    [70, 0, 0, 0, 1, 2, 0, 6, 71, 146]
+  ]
+}

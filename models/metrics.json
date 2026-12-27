@@ -1,0 +1,521 @@
+{
+  "dummy": false,
+  "version": 2,
+  "dataset": "State Farm Distracted Driver Detection (Kaggle)",
+  "versions": {
+    "tensorflow": "2.21.0",
+    "keras": "3.13.2"
+  },
+  "split": {
+    "train_drivers": [
+      "p015",
+      "p016",
+      "p021",
+      "p022",
+      "p024",
+      "p035",
+      "p041",
+      "p042",
+      "p045",
+      "p047",
+      "p051",
+      "p052",
+      "p056",
+      "p061",
+      "p064",
+      "p066",
+      "p072",
+      "p081"
+    ],
+    "val_drivers": [
+      "p012",
+      "p014",
+      "p039",
+      "p049"
+    ],
+    "test_drivers": [
+      "p002",
+      "p026",
+      "p050",
+      "p075"
+    ],
+    "n_train": 15538,
+    "n_val": 3361,
+    "n_test": 3525
+  },
+  "models": {
+    "mobilenetv2": {
+      "accuracy": 0.901,
+      "precision_macro": 0.9059,
+      "recall_macro": 0.8971,
+      "f1_macro": 0.8946,
+      "f1_per_class": [
+        0.8234,
+        0.9423,
+        0.9783,
+        0.9502,
+        0.9699,
+        0.9853,
+        0.9099,
+        0.997,
+        0.7673,
+        0.6223
+      ],
+      "params": 2270794,
+      "size_mb": 9.67,
+      "latency_ms_cpu": 190.8,
+      "train_time_min": 13.9
+    },
+    "efficientnetb0": {
+      "accuracy": 0.8576,
+      "precision_macro": 0.8743,
+      "recall_macro": 0.8503,
+      "f1_macro": 0.8432,
+      "f1_per_class": [
+        0.8339,
+        0.941,
+        0.823,
+        0.9617,
+        0.8575,
+        0.9824,
+        0.8928,
+        0.8555,
+        0.7857,
+        0.4988
+      ],
+      "params": 4062381,
+      "size_mb": 17.09,
+      "latency_ms_cpu": 324.3,
+      "train_time_min": 13.4
+    },
+    "ensemble": {
+      "accuracy": 0.9155,
+      "precision_macro": 0.9149,
+      "recall_macro": 0.9104,
+      "f1_macro": 0.9062,
+      "f1_per_class": [
+        0.8474,
+        0.9862,
+        0.9751,
+        0.9549,
+        0.9603,
+        0.988,
+        0.9226,
+        0.9865,
+        0.8314,
+        0.6096
+      ],
+      "params": 6333175,
+      "size_mb": 26.75,
+      "latency_ms_cpu": 515.1,
+      "train_time_min": 27.3
+    }
+  },
+  "ensemble": {
+    "method": "soft voting (rata-rata probabilitas)",
+    "members": [
+      "mobilenetv2",
+      "efficientnetb0"
+    ],
+    "weights": [
+      0.5,
+      0.5
+    ],
+    "analysis": {
+      "agreement": 0.8687,
+      "acc_when_agree": 0.9448,
+      "acc_when_disagree": 0.7214,
+      "both_correct": 0.8207,
+      "only_correct": {
+        "mobilenetv2": 0.0803,
+        "efficientnetb0": 0.0369
+      },
+      "both_wrong": 0.0621,
+      "oracle_accuracy": 0.9379
+    }
+  },
+  "experiments": [
+    {
+      "model": "mobilenetv2",
+      "config": "sedang",
+      "selected": true,
+      "accuracy": 0.9387,
+      "precision_macro": 0.9369,
+      "recall_macro": 0.9314,
+      "f1_macro": 0.9326,
+      "best_epoch": 11,
+      "train_time_min": 19.1387,
+      "history": {
+        "accuracy": [
+          0.5175,
+          0.7349,
+          0.7786,
+          0.8979,
+          0.9706,
+          0.9864,
+          0.9912,
+          0.9946,
+          0.9961,
+          0.9976,
+          0.9987,
+          0.9992,
+          0.999,
+          0.9997,
+          0.9995,
+          0.9995
+        ],
+        "loss": [
+          1.5359,
+          1.0085,
+          0.8965,
+          0.6117,
+          0.4133,
+          0.3516,
+          0.3277,
+          0.3144,
+          0.3069,
+          0.3019,
+          0.2967,
+          0.2949,
+          0.2927,
+          0.2907,
+          0.2903,
+          0.2898
+        ],
+        "val_accuracy": [
+          0.5353,
+          0.554,
+          0.4924,
+          0.7373,
+          0.906,
+          0.8774,
+          0.9149,
+          0.8765,
+          0.922,
+          0.9265,
+          0.9387,
+          0.911,
+          0.9244,
+          0.9051,
+          0.9176,
+          0.9271
+        ],
+        "val_loss": [
+          1.4412,
+          1.4735,
+          1.6564,
+          0.9623,
+          0.6031,
+          0.6576,
+          0.5473,
+          0.6324,
+          0.5199,
+          0.5435,
+          0.4918,
+          0.544,
+          0.5066,
+          0.5331,
+          0.5238,
+          0.5007
+        ]
+      }
+    },
+    {
+      "model": "mobilenetv2",
+      "config": "kuat",
+      "selected": false,
+      "accuracy": 0.9369,
+      "precision_macro": 0.9341,
+      "recall_macro": 0.9269,
+      "f1_macro": 0.9285,
+      "best_epoch": 12,
+      "train_time_min": 20.9868,
+      "history": {
+        "accuracy": [
+          0.3092,
+          0.4826,
+          0.5249,
+          0.7421,
+          0.9162,
+          0.9523,
+          0.9636,
+          0.9753,
+          0.9773,
+          0.9828,
+          0.9855,
+          0.9885,
+          0.99,
+          0.9916,
+          0.9932,
+          0.9936,
+          0.9938
+        ],
+        "loss": [
+          2.1522,
+          1.6845,
+          1.5898,
+          1.1434,
+          0.7585,
+          0.6525,
+          0.6212,
+          0.5877,
+          0.5778,
+          0.5626,
+          0.5543,
+          0.5471,
+          0.541,
+          0.5358,
+          0.5317,
+          0.5291,
+          0.5276
+        ],
+        "val_accuracy": [
+          0.4061,
+          0.4573,
+          0.446,
+          0.8611,
+          0.8807,
+          0.8985,
+          0.8932,
+          0.9003,
+          0.9188,
+          0.928,
+          0.8923,
+          0.9369,
+          0.9179,
+          0.9185,
+          0.9292,
+          0.9274,
+          0.9182
+        ],
+        "val_loss": [
+          1.7571,
+          1.6737,
+          1.6872,
+          0.9224,
+          0.8363,
+          0.7416,
+          0.7797,
+          0.7547,
+          0.7061,
+          0.6979,
+          0.7548,
+          0.6731,
+          0.7185,
+          0.697,
+          0.688,
+          0.6916,
+          0.7118
+        ]
+      }
+    },
+    {
+      "model": "efficientnetb0",
+      "config": "sedang",
+      "selected": false,
+      "accuracy": 0.8962,
+      "precision_macro": 0.8955,
+      "recall_macro": 0.8832,
+      "f1_macro": 0.8825,
+      "best_epoch": 9,
+      "train_time_min": 27.0834,
+      "history": {
+        "accuracy": [
+          0.557,
+          0.7594,
+          0.7994,
+          0.9211,
+          0.9835,
+          0.9935,
+          0.9965,
+          0.9976,
+          0.9983,
+          0.9991,
+          0.999,
+          0.9996,
+          0.9994,
+          0.9999
+        ],
+        "loss": [
+          1.5293,
+          1.0273,
+          0.8929,
+          0.5655,
+          0.3868,
+          0.3437,
+          0.3253,
+          0.3161,
+          0.3098,
+          0.3046,
+          0.3023,
+          0.2994,
+          0.2978,
+          0.296
+        ],
+        "val_accuracy": [
+          0.5784,
+          0.5879,
+          0.6001,
+          0.8048,
+          0.8453,
+          0.8709,
+          0.8988,
+          0.8953,
+          0.8962,
+          0.8792,
+          0.8982,
+          0.8896,
+          0.886,
+          0.8872
+        ],
+        "val_loss": [
+          1.4375,
+          1.3168,
+          1.2573,
+          0.7723,
+          0.7242,
+          0.6736,
+          0.6241,
+          0.6151,
+          0.6131,
+          0.6711,
+          0.6267,
+          0.6303,
+          0.634,
+          0.6319
+        ]
+      }
+    },
+    {
+      "model": "efficientnetb0",
+      "config": "kuat",
+      "selected": true,
+      "accuracy": 0.9054,
+      "precision_macro": 0.9054,
+      "recall_macro": 0.8944,
+      "f1_macro": 0.8942,
+      "best_epoch": 7,
+      "train_time_min": 23.6245,
+      "history": {
+        "accuracy": [
+          0.3921,
+          0.5712,
+          0.6157,
+          0.8101,
+          0.9416,
+          0.9679,
+          0.9789,
+          0.9838,
+          0.9873,
+          0.9895,
+          0.9904,
+          0.9921
+        ],
+        "loss": [
+          1.8666,
+          1.5042,
+          1.414,
+          1.0197,
+          0.722,
+          0.6419,
+          0.6094,
+          0.588,
+          0.5725,
+          0.5618,
+          0.5566,
+          0.5482
+        ],
+        "val_accuracy": [
+          0.5448,
+          0.5629,
+          0.5924,
+          0.848,
+          0.8587,
+          0.8792,
+          0.9054,
+          0.8881,
+          0.8938,
+          0.8872,
+          0.8869,
+          0.8831
+        ],
+        "val_loss": [
+          1.6675,
+          1.5196,
+          1.4696,
+          0.8985,
+          0.8746,
+          0.8309,
+          0.7727,
+          0.7973,
+          0.7913,
+          0.805,
+          0.8001,
+          0.7976
+        ]
+      }
+    }
+  ],
+  "configs": {
+    "sedang": {
+      "augmentasi": "sedang",
+      "campur": 0.0,
+      "dropout": 0.3,
+      "label_smoothing": 0.05,
+      "weight_decay": 0.01
+    },
+    "kuat": {
+      "augmentasi": "kuat",
+      "campur": 0.5,
+      "dropout": 0.5,
+      "label_smoothing": 0.1,
+      "weight_decay": 0.05
+    }
+  },
+  "health": {
+    "mobilenetv2": {
+      "leaked_drivers": 0,
+      "train_accuracy": 0.999,
+      "val_accuracy": 0.9387,
+      "gap_train_val": 0.0603,
+      "min_recall": 0.5372,
+      "min_recall_class": "c9",
+      "max_prediction_ratio": 1.5789,
+      "max_prediction_class": "c8",
+      "min_driver_accuracy": 0.8083,
+      "min_driver": "p002",
+      "ece": 0.0536
+    },
+    "efficientnetb0": {
+      "leaked_drivers": 0,
+      "train_accuracy": 0.9923,
+      "val_accuracy": 0.9054,
+      "gap_train_val": 0.0869,
+      "min_recall": 0.348,
+      "min_recall_class": "c9",
+      "max_prediction_ratio": 1.4561,
+      "max_prediction_class": "c8",
+      "min_driver_accuracy": 0.7051,
+      "min_driver": "p050",
+      "ece": 0.0827
+    }
+  },
+  "driver_accuracy": {
+    "mobilenetv2": {
+      "p002": 0.8083,
+      "p026": 0.9331,
+      "p050": 0.8747,
+      "p075": 0.9619
+    },
+    "efficientnetb0": {
+      "p002": 0.8386,
+      "p026": 0.9298,
+      "p050": 0.7051,
+      "p075": 0.9165
+    }
+  },
+  "leakage_demo": {
+    "random_split_val_accuracy": 0.9541,
+    "driver_split_val_accuracy": 0.5668
+  }
+}
