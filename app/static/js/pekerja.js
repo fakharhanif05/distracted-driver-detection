@@ -1,12 +1,10 @@
 // Dipakai versi GitHub Pages: menjalankan kedua model dengan TensorFlow.js.
 // File ini jalan di Web Worker, supaya halaman tetap lancar saat model menghitung.
-const alamat = (paket, file = "") => `https://cdn.jsdelivr.net/npm/@tensorflow/${paket}@4.22.0/dist/${file}`;
-importScripts(
-  alamat("tfjs-core", "tf-core.min.js"),
-  alamat("tfjs-layers", "tf-layers.min.js"),
-  alamat("tfjs-backend-wasm", "tf-backend-wasm.min.js"),
-);
-tf.wasm.setWasmPaths(alamat("tfjs-backend-wasm"));
+// TensorFlow.js disimpan di folder yang sama, supaya halamannya tidak bergantung pada CDN.
+const tfjs = "tfjs-4.22.0/";
+importScripts(`${tfjs}tf-core.min.js`, `${tfjs}tf-layers.min.js`, `${tfjs}tf-backend-wasm.min.js`);
+tf.wasm.setWasmPaths(tfjs);
+tf.env().set("WASM_HAS_MULTITHREAD_SUPPORT", false); // tidak bisa dipakai di GitHub Pages, jadi file WASM-nya tidak disertakan
 const wasm = tf.setBackend("wasm");
 
 const SISI = 224;

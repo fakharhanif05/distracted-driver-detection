@@ -1,3 +1,6 @@
+/* Font disimpan di folder font/, supaya halamannya tidak bergantung pada Google Fonts. Satu file berisi semua ketebalan. */
+@font-face { font-family: Overpass; font-weight: 400 800; font-display: swap; src: url(../font/overpass.woff2) format("woff2"); }
+
 /* Warna diambil dari rambu jalan Indonesia: hijau papan petunjuk, merah larangan, kuning peringatan, biru perintah */
 :root {
   color-scheme: light;
@@ -23,6 +26,7 @@ h1, h2, p, ul, dl, dd, fieldset { margin: 0; padding: 0; }
 h1, h2 { font-weight: 800; line-height: 1.12; letter-spacing: -.01em; text-wrap: balance; }
 h2 { font-size: 1.5rem; margin-bottom: 14px; }
 h3 { margin: 0 0 8px; font-size: 1.125rem; line-height: 1.25; }
+h3, b, strong { font-weight: 800; }
 small, .kecil { font-size: .9rem; color: var(--abu); }
 .teks { max-width: 66ch; }
 .sembunyi { position: absolute; width: 1px; height: 1px; opacity: 0; }
