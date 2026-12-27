@@ -1,0 +1,608 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Analisis Model - Deteksi Pengemudi Terdistraksi</title>
+  <!-- Animasi pindah halaman. Harus sebelum file CSS lain, kalau tidak browser membatalkannya. -->
+  <style>@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }</style>
+  <link rel="icon" href="static/ikon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&display=swap">
+  <link rel="stylesheet" href="static/css/style.css">
+  <script src="static/js/analisis.js" defer></script>
+</head>
+<body>
+  
+<!-- Gambar di dalam rambu -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs fill="none" stroke="currentColor" stroke-width="2">
+    <symbol id="gbr-c0" viewBox="0 0 24 24"><g class="gbr"><circle cx="12" cy="12" r="9.5"/><circle cx="12" cy="12" r="2.6"/><path d="M2.8 10.5l6.8.6M21.2 10.5l-6.8.6M12 14.6v6.9"/></g></symbol>
+    <symbol id="gbr-c1" viewBox="0 0 24 24"><g class="gbr"><rect x="6.5" y="2" width="11" height="20" rx="2"/><path d="M9.5 6.5h5M9.5 10h5M9.5 13.5h3M11 18.7h2"/></g></symbol>
+    <symbol id="gbr-c2" viewBox="0 0 24 24"><g class="gbr"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></g></symbol>
+    <symbol id="gbr-c3" viewBox="0 0 24 24"><use href="#gbr-c1"/></symbol>
+    <symbol id="gbr-c4" viewBox="0 0 24 24"><use href="#gbr-c2"/></symbol>
+    <symbol id="gbr-c5" viewBox="0 0 24 24"><g class="gbr"><rect x="2" y="8.5" width="20" height="12.5" rx="1.5"/><circle cx="8" cy="14.8" r="3"/><path d="M14.5 12.8h4.5M14.5 16.8h4.5M6 8.5L17 3"/></g></symbol>
+    <symbol id="gbr-c6" viewBox="0 0 24 24"><g class="gbr"><path d="M4.5 8h15M6 8l1.4 13.5h9.2L18 8M12 8l1.6-6H17"/></g></symbol>
+    <symbol id="gbr-c7" viewBox="0 0 24 24"><g class="gbr"><rect x="11" y="9.5" width="11" height="11.5" rx="1.5"/><path d="M14 9.5V7a2.5 2.5 0 0 1 5 0v2.5M1.5 15h6.5M5 11.5L8.5 15 5 18.5"/></g></symbol>
+    <symbol id="gbr-c8" viewBox="0 0 24 24"><g class="gbr"><path d="M2.5 5.5h19V11h-19zM4 11v8.5M8 11v8.5M12 11v8.5M16 11v8.5M20 11v8.5"/></g></symbol>
+    <symbol id="gbr-c9" viewBox="0 0 24 24"><g class="gbr"><path d="M2 3.5h13V12H8l-3 3v-3H2zM18.5 8.5H22V17h-2.5v3l-3-3H10"/></g></symbol>
+  </defs>
+</svg>
+
+  <header class="papan">
+    <div class="papan-isi">
+      <div>
+        <h1>Analisis Model</h1>
+        <p>Hasil pengujian model pada pengemudi yang fotonya tidak dipakai saat training.</p>
+      </div>
+      <nav aria-label="Halaman">
+        
+        <a href="./" ><svg class="panah" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h17M13 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="3.2"/></svg>Deteksi</a>
+        
+        <a href="analisis.html" aria-current="page"><svg class="panah" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h17M13 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="3.2"/></svg>Analisis</a>
+        
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    
+
+    <section>
+      <h2>Ringkasan</h2>
+      <ul class="teks"><li>Ensemble (rata-rata 2 model) paling akurat: 91,5% dari 3.525 foto uji ditebak benar.</li><li>Dibanding MobileNetV2 sendirian, ensemble naik 1,4 poin, tapi waktunya 515 ms per foto, sedangkan MobileNetV2 191 ms.</li><li>Perilaku yang paling mudah dikenali adalah mengoperasikan radio/audio (F1 98,8%), yang paling sulit mengobrol dengan penumpang (F1 61,0%).</li><li>Akurasinya naik 22,7 poin dari training versi 1.</li></ul>
+    </section>
+
+    <section>
+      <h2>Perbandingan model</h2>
+      <div class="geser"><table>
+        <thead><tr><th>Model</th><th>Akurasi</th><th>Precision</th><th>Recall</th><th>F1 macro</th><th>Parameter</th><th>Ukuran file</th><th>Latensi CPU</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">MobileNetV2</th><td class="">90,1%</td><td class="">90,6%</td><td class="">89,7%</td><td class="">89,5%</td><td class="best">2,27 juta</td><td class="best">9,7 MB</td><td class="best">191 ms</td></tr>
+          <tr><th scope="row">EfficientNetB0</th><td class="">85,8%</td><td class="">87,4%</td><td class="">85,0%</td><td class="">84,3%</td><td class="">4,06 juta</td><td class="">17,1 MB</td><td class="">324 ms</td></tr>
+          <tr><th scope="row">Ensemble (rata-rata 2 model)</th><td class="best">91,5%</td><td class="best">91,5%</td><td class="best">91,0%</td><td class="best">90,6%</td><td class="">6,33 juta</td><td class="">26,8 MB</td><td class="">515 ms</td></tr>
+        </tbody>
+      </table></div>
+      <p class="kecil bawah">Angka tebal adalah yang terbaik di kolomnya. Precision, recall, dan F1 adalah rata-rata dari 10 perilaku (macro). Latensi diukur di CPU Kaggle tanpa Grad-CAM. Parameter, ukuran, dan latensi ensemble adalah jumlah dari kedua model.</p>
+    </section>
+
+    
+    <section>
+      <h2>Versi 1 dan versi 2</h2>
+      <div class="geser"><table>
+        <thead><tr><th>Model</th><th>Akurasi versi 1</th><th>Akurasi versi 2</th><th>F1 versi 1</th><th>F1 versi 2</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">MobileNetV2</th><td>64,9%</td><td class="best">90,1%</td><td>64,0%</td><td class="best">89,5%</td></tr>
+          <tr><th scope="row">EfficientNetB0</th><td>63,4%</td><td class="best">85,8%</td><td>63,7%</td><td class="best">84,3%</td></tr>
+          <tr><th scope="row">Ensemble (rata-rata 2 model)</th><td>68,9%</td><td class="best">91,5%</td><td>68,5%</td><td class="best">90,6%</td></tr>
+        </tbody>
+      </table></div>
+      <p class="kecil bawah">Kedua versi diuji pada pengemudi yang sama. Angka tebal berarti versi baru lebih baik.</p>
+    </section>
+    
+
+    <section>
+      <h2>Nilai F1 tiap perilaku</h2>
+      <p class="teks">F1 menggabungkan precision (dari semua tebakan perilaku itu, berapa yang benar) dan recall (dari semua foto perilaku itu, berapa yang dikenali). Diurutkan dari yang paling mudah dikenali.</p>
+      <div class="geser tabel-bar"><table>
+        <thead><tr><th>Perilaku</th><th>MobileNetV2</th><th>EfficientNetB0</th><th>Ensemble</th></tr></thead>
+        <tbody>
+          <tr><th scope="row"><div class="kelas">
+<svg class="rambu" data-rambu="c5" viewBox="0 0 100 100" aria-hidden="true">
+  
+  <rect x="17" y="17" width="66" height="66" rx="7" transform="rotate(45 50 50)" fill="#f9c80e"/>
+  <rect x="21" y="21" width="58" height="58" rx="4" transform="rotate(45 50 50)" fill="none" stroke="#14181a" stroke-width="2.5"/>
+  <svg x="29" y="29" width="42" height="42" viewBox="0 0 24 24" color="#14181a"><use href="#gbr-c5"/></svg>
+  
+</svg>
+<span>Mengoperasikan radio/audio</span></div></th><td class=""><div class="sel"><i style="--p:98.5%"></i><span>98,5%</span></div></td><td class=""><div class="sel"><i style="--p:98.2%"></i><span>98,2%</span></div></td><td class="best"><div class="sel"><i style="--p:98.8%"></i><span>98,8%</span></div></td></tr>
+          <tr><th scope="row"><div class="kelas">
+<svg class="rambu" data-rambu="c7" viewBox="0 0 100 100" aria-hidden="true">
+  
+  <circle cx="50" cy="50" r="48" fill="#c1121f"/><circle cx="50" cy="50" r="37.5" fill="#fff"/>
+  <path d="M23.5 23.5l53 53" stroke="#c1121f" stroke-width="6.5"/>
+  <svg x="24" y="24" width="52" height="52" viewBox="0 0 24 24" color="#14181a"><use href="#gbr-c7"/></svg>
+  
+</svg>
+<span>Meraih barang di belakang</span></div></th><td class="best"><div class="sel"><i style="--p:99.7%"></i><span>99,7%</span></div></td><td class=""><div class="sel"><i style="--p:85.5%"></i><span>85,6%</span></div></td><td class=""><div class="sel"><i style="--p:98.7%"></i><span>98,7%</span></div></td></tr>
+          <tr><th scope="row"><div class="kelas">
+<svg class="rambu" data-rambu="c1" viewBox="0 0 100 100" aria-hidden="true">
+  
+  <circle cx="50" cy="50" r="48" fill="#c1121f"/><circle cx="50" cy="50" r="37.5" fill="#fff"/>
+  <path d="M23.5 23.5l53 53" stroke="#c1121f" stroke-width="6.5"/>
+  <svg x="24" y="24" width="52" height="52" viewBox="0 0 24 24" color="#14181a"><use href="#gbr-c1"/></svg>
+  
+</svg>
+<span>Mengetik di HP (tangan kanan)</span></div></th><td class=""><div class="sel"><i style="--p:94.2%"></i><span>94,2%</span></div></td><td class=""><div class="sel"><i style="--p:94.1%"></i><span>94,1%</span></div></td><td class="best"><div class="sel"><i style="--p:98.6%"></i><span>98,6%</span></div></td></tr>
+          <tr><th scope="row"><div class="kelas">
+<svg class="rambu" data-rambu="c2" viewBox="0 0 100 100" aria-hidden="true">
+  
+  <circle cx="50" cy="50" r="48" fill="#c1121f"/><circle cx="50" cy="50" r="37.5" fill="#fff"/>
+  <path d="M23.5 23.5l53 53" stroke="#c1121f" stroke-width="6.5"/>
+  <svg x="24" y="24" width="52" height="52" viewBox="0 0 24 24" color="#14181a"><use href="#gbr-c2"/></svg>
+  
+</svg>
+<span>Menelepon (tangan kanan)</span></div></th><td class="best"><div class="sel"><i style="--p:97.8%"></i><span>97,8%</span></div></td><td class=""><div class="sel"><i style="--p:82.3%"></i><span>82,3%</span></div></td><td class=""><div class="sel"><i style="--p:97.5%"></i><span>97,5%</span></div></td></tr>
+          <tr><th scope="row"><div class="kelas">
+<svg class="rambu" data-rambu="c4" viewBox="0 0 100 100" aria-hidden="true">
+  
+  <circle cx="50" cy="50" r="48" fill="#c1121f"/><circle cx="50" cy="50" r="37.5" fill="#fff"/>
+  <path d="M23.5 23.5l53 53" stroke="#c1121f" stroke-width="6.5"/>
+  <svg x="24" y="24" width="52" height="52" viewBox="0 0 24 24" color="#14181a"><use href="#gbr-c4"/></svg>
+  
+</svg>
+<span>Menelepon (tangan kiri)</span></div></th><td class="best"><div class="sel"><i style="--p:97.0%"></i><span>97,0%</span></div></td><td class=""><div class="sel"><i style="--p:85.8%"></i><span>85,8%</span></div></td><td class=""><div class="sel"><i style="--p:96.0%"></i><span>96,0%</span></div></td></tr>
+          <tr><th scope="row"><div class="kelas">
+<svg class="rambu" data-rambu="c3" viewBox="0 0 100 100" aria-hidden="true">
+  
+  <circle cx="50" cy="50" r="48" fill="#c1121f"/><circle cx="50" cy="50" r="37.5" fill="#fff"/>
+  <path d="M23.5 23.5l53 53" stroke="#c1121f" stroke-width="6.5"/>
+  <svg x="24" y="24" width="52" height="52" viewBox="0 0 24 24" color="#14181a"><use href="#gbr-c3"/></svg>
+  
+</svg>
+<span>Mengetik di HP (tangan kiri)</span></div></th><td class=""><div class="sel"><i style="--p:95.0%"></i><span>95,0%</span></div></td><td class="best"><div class="sel"><i style="--p:96.2%"></i><span>96,2%</span></div></td><td class=""><div class="sel"><i style="--p:95.5%"></i><span>95,5%</span></div></td></tr>
+          <tr><th scope="row"><div class="kelas">
+<svg class="rambu" data-rambu="c6" viewBox="0 0 100 100" aria-hidden="true">
+  
+  <rect x="17" y="17" width="66" height="66" rx="7" transform="rotate(45 50 50)" fill="#f9c80e"/>
+  <rect x="21" y="21" width="58" height="58" rx="4" transform="rotate(45 50 50)" fill="none" stroke="#14181a" stroke-width="2.5"/>
+  <svg x="29" y="29" width="42" height="42" viewBox="0 0 24 24" color="#14181a"><use href="#gbr-c6"/></svg>
+  
+</svg>
+<span>Minum</span></div></th><td class=""><div class="sel"><i style="--p:91.0%"></i><span>91,0%</span></div></td><td class=""><div class="sel"><i style="--p:89.3%"></i><span>89,3%</span></div></td><td class="best"><div class="sel"><i style="--p:92.3%"></i><span>92,3%</span></div></td></tr>
+          <tr><th scope="row"><div class="kelas">
+<svg class="rambu" data-rambu="c0" viewBox="0 0 100 100" aria-hidden="true">
+  
+  <circle cx="50" cy="50" r="48" fill="#0b4ea2"/><circle cx="50" cy="50" r="43.5" fill="none" stroke="#fff" stroke-width="2.5"/>
+  <svg x="22" y="22" width="56" height="56" viewBox="0 0 24 24" color="#fff"><use href="#gbr-c0"/></svg>
+  
+</svg>
+<span>Mengemudi dengan aman</span></div></th><td class=""><div class="sel"><i style="--p:82.3%"></i><span>82,3%</span></div></td><td class=""><div class="sel"><i style="--p:83.4%"></i><span>83,4%</span></div></td><td class="best"><div class="sel"><i style="--p:84.7%"></i><span>84,7%</span></div></td></tr>
+          <tr><th scope="row"><div class="kelas">
+<svg class="rambu" data-rambu="c8" viewBox="0 0 100 100" aria-hidden="true">
+  
+  <rect x="17" y="17" width="66" height="66" rx="7" transform="rotate(45 50 50)" fill="#f9c80e"/>
+  <rect x="21" y="21" width="58" height="58" rx="4" transform="rotate(45 50 50)" fill="none" stroke="#14181a" stroke-width="2.5"/>
+  <svg x="29" y="29" width="42" height="42" viewBox="0 0 24 24" color="#14181a"><use href="#gbr-c8"/></svg>
+  
+</svg>
+<span>Merapikan rambut / berdandan</span></div></th><td class=""><div class="sel"><i style="--p:76.7%"></i><span>76,7%</span></div></td><td class=""><div class="sel"><i style="--p:78.6%"></i><span>78,6%</span></div></td><td class="best"><div class="sel"><i style="--p:83.1%"></i><span>83,1%</span></div></td></tr>
+          <tr><th scope="row"><div class="kelas">
+<svg class="rambu" data-rambu="c9" viewBox="0 0 100 100" aria-hidden="true">
+  
+  <rect x="17" y="17" width="66" height="66" rx="7" transform="rotate(45 50 50)" fill="#f9c80e"/>
+  <rect x="21" y="21" width="58" height="58" rx="4" transform="rotate(45 50 50)" fill="none" stroke="#14181a" stroke-width="2.5"/>
+  <svg x="29" y="29" width="42" height="42" viewBox="0 0 24 24" color="#14181a"><use href="#gbr-c9"/></svg>
+  
+</svg>
+<span>Mengobrol dengan penumpang</span></div></th><td class="best"><div class="sel"><i style="--p:62.2%"></i><span>62,2%</span></div></td><td class=""><div class="sel"><i style="--p:49.9%"></i><span>49,9%</span></div></td><td class=""><div class="sel"><i style="--p:61.0%"></i><span>61,0%</span></div></td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    
+    <section class="matriks">
+      <h2>Perilaku yang sering tertukar</h2>
+      <p class="teks">Baris adalah perilaku asli, kolom adalah tebakan model. Kotak di diagonal berarti tebakan benar, sisanya salah tebak.</p>
+      <div class="tab" role="radiogroup" aria-label="Model">
+        <label><input type="radio" name="matriks" value="2" checked>Ensemble</label>
+        <label><input type="radio" name="matriks" value="0">MobileNetV2</label>
+        <label><input type="radio" name="matriks" value="1">EfficientNetB0</label>
+      </div>
+      <div class="dua matriks-isi">
+        <div>
+        
+        <div class="ens">
+          <p id="isi-kotak" class="isi-kotak">Tunjuk kotak untuk melihat jumlah fotonya.</p>
+          <table class="kotak" role="grid" aria-label="Confusion matrix ensemble dalam persen">
+            <thead><tr><td></td><th scope="col" aria-label="Mengemudi dengan aman">
+<svg class="rambu" data-rambu="c0" viewBox="0 0 100 100" aria-hidden="true">
+  
+  <circle cx="50" cy="50" r="48" fill="#0b4ea2"/><circle cx="50" cy="50" r="43.5" fill="none" stroke="#fff" stroke-width="2.5"/>
+  <svg x="22" y="22" width="56" height="56" viewBox="0 0 24 24" color="#fff"><use href="#gbr-c0"/></svg>
+  
+</svg>
+c0</th><th scope="col" aria-label="Mengetik di HP (tangan kanan)">
+<svg class="rambu" data-rambu="c1" viewBox="0 0 100 100" aria-hidden="true">
+  
+  <circle cx="50" cy="50" r="48" fill="#c1121f"/><circle cx="50" cy="50" r="37.5" fill="#fff"/>
+  <path d="M23.5 23.5l53 53" stroke="#c1121f" stroke-width="6.5"/>
+  <svg x="24" y="24" width="52" height="52" viewBox="0 0 24 24" color="#14181a"><use href="#gbr-c1"/></svg>
+  
+</svg>
+c1</th><th scope="col" aria-label="Menelepon (tangan kanan)">
+<svg class="rambu" data-rambu="c2" viewBox="0 0 100 100" aria-hidden="true">
+  
+  <circle cx="50" cy="50" r="48" fill="#c1121f"/><circle cx="50" cy="50" r="37.5" fill="#fff"/>
+  <path d="M23.5 23.5l53 53" stroke="#c1121f" stroke-width="6.5"/>
+  <svg x="24" y="24" width="52" height="52" viewBox="0 0 24 24" color="#14181a"><use href="#gbr-c2"/></svg>
+  
+</svg>
+c2</th><th scope="col" aria-label="Mengetik di HP (tangan kiri)">
+<svg class="rambu" data-rambu="c3" viewBox="0 0 100 100" aria-hidden="true">
+  
+  <circle cx="50" cy="50" r="48" fill="#c1121f"/><circle cx="50" cy="50" r="37.5" fill="#fff"/>
+  <path d="M23.5 23.5l53 53" stroke="#c1121f" stroke-width="6.5"/>
+  <svg x="24" y="24" width="52" height="52" viewBox="0 0 24 24" color="#14181a"><use href="#gbr-c3"/></svg>
+  
+</svg>
+c3</th><th scope="col" aria-label="Menelepon (tangan kiri)">
+<svg class="rambu" data-rambu="c4" viewBox="0 0 100 100" aria-hidden="true">
+  
+  <circle cx="50" cy="50" r="48" fill="#c1121f"/><circle cx="50" cy="50" r="37.5" fill="#fff"/>
+  <path d="M23.5 23.5l53 53" stroke="#c1121f" stroke-width="6.5"/>
+  <svg x="24" y="24" width="52" height="52" viewBox="0 0 24 24" color="#14181a"><use href="#gbr-c4"/></svg>
+  
+</svg>
+c4</th><th scope="col" aria-label="Mengoperasikan radio/audio">
+<svg class="rambu" data-rambu="c5" viewBox="0 0 100 100" aria-hidden="true">
+  
+  <rect x="17" y="17" width="66" height="66" rx="7" transform="rotate(45 50 50)" fill="#f9c80e"/>
+  <rect x="21" y="21" width="58" height="58" rx="4" transform="rotate(45 50 50)" fill="none" stroke="#14181a" stroke-width="2.5"/>
+  <svg x="29" y="29" width="42" height="42" viewBox="0 0 24 24" color="#14181a"><use href="#gbr-c5"/></svg>
+  
+</svg>
+c5</th><th scope="col" aria-label="Minum">
+<svg class="rambu" data-rambu="c6" viewBox="0 0 100 100" aria-hidden="true">
+  
+  <rect x="17" y="17" width="66" height="66" rx="7" transform="rotate(45 50 50)" fill="#f9c80e"/>
+  <rect x="21" y="21" width="58" height="58" rx="4" transform="rotate(45 50 50)" fill="none" stroke="#14181a" stroke-width="2.5"/>
+  <svg x="29" y="29" width="42" height="42" viewBox="0 0 24 24" color="#14181a"><use href="#gbr-c6"/></svg>
+  
+</svg>
+c6</th><th scope="col" aria-label="Meraih barang di belakang">
+<svg class="rambu" data-rambu="c7" viewBox="0 0 100 100" aria-hidden="true">
+  
+  <circle cx="50" cy="50" r="48" fill="#c1121f"/><circle cx="50" cy="50" r="37.5" fill="#fff"/>
+  <path d="M23.5 23.5l53 53" stroke="#c1121f" stroke-width="6.5"/>
+  <svg x="24" y="24" width="52" height="52" viewBox="0 0 24 24" color="#14181a"><use href="#gbr-c7"/></svg>
+  
+</svg>
+c7</th><th scope="col" aria-label="Merapikan rambut / berdandan">
+<svg class="rambu" data-rambu="c8" viewBox="0 0 100 100" aria-hidden="true">
+  
+  <rect x="17" y="17" width="66" height="66" rx="7" transform="rotate(45 50 50)" fill="#f9c80e"/>
+  <rect x="21" y="21" width="58" height="58" rx="4" transform="rotate(45 50 50)" fill="none" stroke="#14181a" stroke-width="2.5"/>
+  <svg x="29" y="29" width="42" height="42" viewBox="0 0 24 24" color="#14181a"><use href="#gbr-c8"/></svg>
+  
+</svg>
+c8</th><th scope="col" aria-label="Mengobrol dengan penumpang">
+<svg class="rambu" data-rambu="c9" viewBox="0 0 100 100" aria-hidden="true">
+  
+  <rect x="17" y="17" width="66" height="66" rx="7" transform="rotate(45 50 50)" fill="#f9c80e"/>
+  <rect x="21" y="21" width="58" height="58" rx="4" transform="rotate(45 50 50)" fill="none" stroke="#14181a" stroke-width="2.5"/>
+  <svg x="29" y="29" width="42" height="42" viewBox="0 0 24 24" color="#14181a"><use href="#gbr-c9"/></svg>
+  
+</svg>
+c9</th></tr></thead>
+            <tbody>
+              <tr><th scope="row"><div class="kelas">
+<svg class="rambu" data-rambu="c0" viewBox="0 0 100 100" aria-hidden="true">
+  
+  <circle cx="50" cy="50" r="48" fill="#0b4ea2"/><circle cx="50" cy="50" r="43.5" fill="none" stroke="#fff" stroke-width="2.5"/>
+  <svg x="22" y="22" width="56" height="56" viewBox="0 0 24 24" color="#fff"><use href="#gbr-c0"/></svg>
+  
+</svg>
+<span>Mengemudi dengan aman</span><small>c0</small></div></th><td class="benar pekat" style="--w:75%" tabindex="-1" aria-label="Dari 410 foto mengemudi dengan aman, 361 (88,0%) ditebak benar.">88</td><td class="salah" style="--w:10%" tabindex="-1" aria-label="Dari 410 foto mengemudi dengan aman, 1 (0,2%) ditebak mengetik di HP (tangan kanan).">&lt;1</td><td class="" style="--w:10%" tabindex="-1" aria-label="Dari 410 foto mengemudi dengan aman, tidak ada yang ditebak menelepon (tangan kanan)."></td><td class="" style="--w:10%" tabindex="-1" aria-label="Dari 410 foto mengemudi dengan aman, tidak ada yang ditebak mengetik di HP (tangan kiri)."></td><td class="salah" style="--w:14%" tabindex="-1" aria-label="Dari 410 foto mengemudi dengan aman, 9 (2,2%) ditebak menelepon (tangan kiri).">2</td><td class="" style="--w:10%" tabindex="-1" aria-label="Dari 410 foto mengemudi dengan aman, tidak ada yang ditebak mengoperasikan radio/audio."></td><td class="" style="--w:10%" tabindex="-1" aria-label="Dari 410 foto mengemudi dengan aman, tidak ada yang ditebak minum."></td><td class="" style="--w:10%" tabindex="-1" aria-label="Dari 410 foto mengemudi dengan aman, tidak ada yang ditebak meraih barang di belakang."></td><td class="salah" style="--w:12%" tabindex="-1" aria-label="Dari 410 foto mengemudi dengan aman, 5 (1,2%) ditebak merapikan rambut / berdandan.">1</td><td class="salah" style="--w:27%" tabindex="-1" aria-label="Dari 410 foto mengemudi dengan aman, 34 (8,3%) ditebak mengobrol dengan penumpang.">8</td></tr>
+              <tr><th scope="row"><div class="kelas">
+<svg class="rambu" data-rambu="c1" viewBox="0 0 100 100" aria-hidden="true">
+  
+  <circle cx="50" cy="50" r="48" fill="#c1121f"/><circle cx="50" cy="50" r="37.5" fill="#fff"/>
+  <path d="M23.5 23.5l53 53" stroke="#c1121f" stroke-width="6.5"/>
+  <svg x="24" y="24" width="52" height="52" viewBox="0 0 24 24" color="#14181a"><use href="#gbr-c1"/></svg>
+  
+</svg>
+<span>Mengetik di HP (tangan kanan)</span><small>c1</small></div></th><td class="" style="--w:10%" tabindex="-1" aria-label="Dari 329 foto mengetik di HP (tangan kanan), tidak ada yang ditebak mengemudi dengan aman."></td><td class="benar pekat" style="--w:83%" tabindex="-1" aria-label="Dari 329 foto mengetik di HP (tangan kanan), 322 (97,9%) ditebak benar.">98</td><td class="salah" style="--w:11%" tabindex="-1" aria-label="Dari 329 foto mengetik di HP (tangan kanan), 1 (0,3%) ditebak menelepon (tangan kanan).">&lt;1</td><td class="" style="--w:10%" tabindex="-1" aria-label="Dari 329 foto mengetik di HP (tangan kanan), tidak ada yang ditebak mengetik di HP (tangan kiri)."></td><td class="" style="--w:10%" tabindex="-1" aria-label="Dari 329 foto mengetik di HP (tangan kanan), tidak ada yang ditebak menelepon (tangan kiri)."></td><td class="" style="--w:10%" tabindex="-1" aria-label="Dari 329 foto mengetik di HP (tangan kanan), tidak ada yang ditebak mengoperasikan radio/audio."></td><td class="" style="--w:10%" tabindex="-1" aria-label="Dari 329 foto mengetik di HP (tangan kanan), tidak ada yang ditebak minum."></td><td class="" style="--w:10%" tabindex="-1" aria-label="Dari 329 foto mengetik di HP (tangan kanan), tidak ada yang ditebak meraih barang di belakang."></td><td class="salah" style="--w:14%" tabindex="-1" aria-label="Dari 329 foto mengetik di HP (tangan kanan), 6 (1,8%) ditebak merapikan rambut / berdandan.">2</td><td class="" style="--w:10%" tabindex="-1" aria-label="Dari 329 foto mengetik di HP (tangan kanan), tidak ada yang ditebak mengobrol dengan penumpang."></td></tr>
+              <tr><th scope="row"><div class="kelas">
+<svg class="rambu" data-rambu="c2" viewBox="0 0 100 100" aria-hidden="true">
+  
+  <circle cx="50" cy="50" r="48" fill="#c1121f"/><circle cx="50" cy="50" r="37.5" fill="#fff"/>
+  <path d="M23.5 23.5l53 53" stroke="#c1121f" stroke-width="6.5"/>
+  <svg x="24" y="24" width="52" height="52" viewBox="0 0 24 24" color="#14181a"><use href="#gbr-c2"/></svg>
+  
+</svg>
+<span>Menelepon (tangan kanan)</span><small>c2</small></div></th><td class="" style="--w:10%" tabindex="-1" aria-label="Dari 353 foto menelepon (tangan kanan), tidak ada yang ditebak mengemudi dengan aman."></td><td class="" style="--w:10%" tabindex="-1" aria-label="Dari 353 foto menelepon (tangan kanan), tidak ada yang ditebak mengetik di HP (tangan kanan)."></td><td class="benar pekat" style="--w:85%" tabindex="-1" aria-label="Dari 353 foto menelepon (tangan kanan), 352 (99,7%) ditebak benar.">&gt;99</td><td class="" style="--w:10%" tabindex="-1" aria-label="Dari 353 foto menelepon (tangan kanan), tidak ada yang ditebak mengetik di HP (tangan kiri)."></td><td class="" style="--w:10%" tabindex="-1" aria-label="Dari 353 foto menelepon (tangan kanan), tidak ada yang ditebak menelepon (tangan kiri)."></td><td class="" style="--w:10%" tabindex="-1" aria-label="Dari 353 foto menelepon (tangan kanan), tidak ada yang ditebak mengoperasikan radio/audio."></td><td class="" style="--w:10%" tabindex="-1" aria-label="Dari 353 foto menelepon (tangan kanan), tidak ada yang ditebak minum."></td><td class="" style="--w:10%" tabindex="-1" aria-label="Dari 353 foto menelepon (tangan kanan), tidak ada yang ditebak meraih barang di belakang."></td><td class="salah" style="--w:11%" tabindex="-1" aria-label="Dari 353 foto menelepon (tangan kanan), 1 (0,3%) ditebak merapikan rambut / berdandan.">&lt;1</td><td class="" style="--w:10%" tabindex="-1" aria-label="Dari 353 foto menelepon (tangan kanan), tidak ada yang ditebak mengobrol dengan penumpang."></td></tr>
+              <tr><th scope="row"><div class="kelas">
+<svg class="rambu" data-rambu="c3" viewBox="0 0 100 100" aria-hidden="true">
+  
+  <circle cx="50" cy="50" r="48" fill="#c1121f"/><circle cx="50" cy="50" r="37.5" fill="#fff"/>
+  <path d="M23.5 23.5l53 53" stroke="#c1121f" stroke-width="6.5"/>
+  <svg x="24" y="24" width="52" height="52" viewBox="0 0 24 24" color="#14181a"><use href="#gbr-c3"/></svg>
+  
+</svg>
+<span>Mengetik di HP (tangan kiri)</span><small>c3</small></div></th><td class="salah" style="--w:11%" tabindex="-1" aria-label="Dari 387 foto mengetik di HP (tangan kiri), 1 (0,3%) ditebak mengemudi dengan aman.">&lt;1</td><td class="salah" style="--w:11%" tabindex="-1" aria-label="Dari 387 foto mengetik di HP (tangan kiri), 1 (0,3%) ditebak mengetik di HP (tangan kanan).">&lt;1</td><td class="" style="--w:10%" tabindex="-1" aria-label="Dari 387 foto mengetik di HP (tangan kiri), tidak ada yang ditebak menelepon (tangan kanan)."></td><td class="benar pekat" style="--w:84%" tabindex="-1" aria-label="Dari 387 foto mengetik di HP (tangan kiri), 381 (98,4%) ditebak benar.">98</td><td class="salah" style="--w:11%" tabindex="-1" aria-label="Dari 387 foto mengetik di HP (tangan kiri), 1 (0,3%) ditebak menelepon (tangan kiri).">&lt;1</td><td class="" style="--w:10%" tabindex="-1" aria-label="Dari 387 foto mengetik di HP (tangan kiri), tidak ada yang ditebak mengoperasikan radio/audio."></td><td class="" style="--w:10%" tabindex="-1" aria-label="Dari 387 foto mengetik di HP (tangan kiri), tidak ada yang ditebak minum."></td><td class="" style="--w:10%" tabindex="-1" aria-label="Dari 387 foto mengetik di HP (tangan kiri), tidak ada yang ditebak meraih barang di belakang."></td><td class="salah" style="--w:11%" tabindex="-1" aria-label="Dari 387 foto mengetik di HP (tangan kiri), 2 (0,5%) ditebak merapikan rambut / berdandan.">1</td><td class="salah" style="--w:11%" tabindex="-1" aria-label="Dari 387 foto mengetik di HP (tangan kiri), 1 (0,3%) ditebak mengobrol dengan penumpang.">&lt;1</td></tr>
+              <tr><th scope="row"><div class="kelas">
+<svg class="rambu" data-rambu="c4" viewBox="0 0 100 100" aria-hidden="true">
+  
+  <circle cx="50" cy="50" r="48" fill="#c1121f"/><circle cx="50" cy="50" r="37.5" fill="#fff"/>
+  <path d="M23.5 23.5l53 53" stroke="#c1121f" stroke-width="6.5"/>
+  <svg x="24" y="24" width="52" height="52" viewBox="0 0 24 24" color="#14181a"><use href="#gbr-c4"/></svg>
+  
+</svg>
+<span>Menelepon (tangan kiri)</span><small>c4</small></div></th><td class="salah" style="--w:11%" tabindex="-1" aria-label="Dari 382 foto menelepon (tangan kiri), 1 (0,3%) ditebak mengemudi dengan aman.">&lt;1</td><td class="" style="--w:10%" tabindex="-1" aria-label="Dari 382 foto menelepon (tangan kiri), tidak ada yang ditebak mengetik di HP (tangan kanan)."></td><td class="salah" style="--w:14%" tabindex="-1" aria-label="Dari 382 foto menelepon (tangan kiri), 8 (2,1%) ditebak menelepon (tangan kanan).">2</td><td class="salah" style="--w:14%" tabindex="-1" aria-label="Dari 382 foto menelepon (tangan kiri), 7 (1,8%) ditebak mengetik di HP (tangan kiri).">2</td><td class="benar pekat" style="--w:81%" tabindex="-1" aria-label="Dari 382 foto menelepon (tangan kiri), 363 (95,0%) ditebak benar.">95</td><td class="" style="--w:10%" tabindex="-1" aria-label="Dari 382 foto menelepon (tangan kiri), tidak ada yang ditebak mengoperasikan radio/audio."></td><td class="salah" style="--w:11%" tabindex="-1" aria-label="Dari 382 foto menelepon (tangan kiri), 1 (0,3%) ditebak minum.">&lt;1</td><td class="" style="--w:10%" tabindex="-1" aria-label="Dari 382 foto menelepon (tangan kiri), tidak ada yang ditebak meraih barang di belakang."></td><td class="salah" style="--w:11%" tabindex="-1" aria-label="Dari 382 foto menelepon (tangan kiri), 2 (0,5%) ditebak merapikan rambut / berdandan.">1</td><td class="" style="--w:10%" tabindex="-1" aria-label="Dari 382 foto menelepon (tangan kiri), tidak ada yang ditebak mengobrol dengan penumpang."></td></tr>
+              <tr><th scope="row"><div class="kelas">
+<svg class="rambu" data-rambu="c5" viewBox="0 0 100 100" aria-hidden="true">
+  
+  <rect x="17" y="17" width="66" height="66" rx="7" transform="rotate(45 50 50)" fill="#f9c80e"/>
+  <rect x="21" y="21" width="58" height="58" rx="4" transform="rotate(45 50 50)" fill="none" stroke="#14181a" stroke-width="2.5"/>
+  <svg x="29" y="29" width="42" height="42" viewBox="0 0 24 24" color="#14181a"><use href="#gbr-c5"/></svg>
+  
+</svg>
+<span>Mengoperasikan radio/audio</span><small>c5</small></div></th><td class="salah" style="--w:13%" tabindex="-1" aria-label="Dari 376 foto mengoperasikan radio/audio, 6 (1,6%) ditebak mengemudi dengan aman.">2</td><td class="" style="--w:10%" tabindex="-1" aria-label="Dari 376 foto mengoperasikan radio/audio, tidak ada yang ditebak mengetik di HP (tangan kanan)."></td><td class="" style="--w:10%" tabindex="-1" aria-label="Dari 376 foto mengoperasikan radio/audio, tidak ada yang ditebak menelepon (tangan kanan)."></td><td class="" style="--w:10%" tabindex="-1" aria-label="Dari 376 foto mengoperasikan radio/audio, tidak ada yang ditebak mengetik di HP (tangan kiri)."></td><td class="" style="--w:10%" tabindex="-1" aria-label="Dari 376 foto mengoperasikan radio/audio, tidak ada yang ditebak menelepon (tangan kiri)."></td><td class="benar pekat" style="--w:83%" tabindex="-1" aria-label="Dari 376 foto mengoperasikan radio/audio, 369 (98,1%) ditebak benar.">98</td><td class="" style="--w:10%" tabindex="-1" aria-label="Dari 376 foto mengoperasikan radio/audio, tidak ada yang ditebak minum."></td><td class="" style="--w:10%" tabindex="-1" aria-label="Dari 376 foto mengoperasikan radio/audio, tidak ada yang ditebak meraih barang di belakang."></td><td class="" style="--w:10%" tabindex="-1" aria-label="Dari 376 foto mengoperasikan radio/audio, tidak ada yang ditebak merapikan rambut / berdandan."></td><td class="salah" style="--w:11%" tabindex="-1" aria-label="Dari 376 foto mengoperasikan radio/audio, 1 (0,3%) ditebak mengobrol dengan penumpang.">&lt;1</td></tr>
+              <tr><th scope="row"><div class="kelas">
+<svg class="rambu" data-rambu="c6" viewBox="0 0 100 100" aria-hidden="true">
+  
+  <rect x="17" y="17" width="66" height="66" rx="7" transform="rotate(45 50 50)" fill="#f9c80e"/>
+  <rect x="21" y="21" width="58" height="58" rx="4" transform="rotate(45 50 50)" fill="none" stroke="#14181a" stroke-width="2.5"/>
+  <svg x="29" y="29" width="42" height="42" viewBox="0 0 24 24" color="#14181a"><use href="#gbr-c6"/></svg>
+  
+</svg>
+<span>Minum</span><small>c6</small></div></th><td class="" style="--w:10%" tabindex="-1" aria-label="Dari 375 foto minum, tidak ada yang ditebak mengemudi dengan aman."></td><td class="" style="--w:10%" tabindex="-1" aria-label="Dari 375 foto minum, tidak ada yang ditebak mengetik di HP (tangan kanan)."></td><td class="salah" style="--w:14%" tabindex="-1" aria-label="Dari 375 foto minum, 8 (2,1%) ditebak menelepon (tangan kanan).">2</td><td class="salah" style="--w:22%" tabindex="-1" aria-label="Dari 375 foto minum, 23 (6,1%) ditebak mengetik di HP (tangan kiri).">6</td><td class="" style="--w:10%" tabindex="-1" aria-label="Dari 375 foto minum, tidak ada yang ditebak menelepon (tangan kiri)."></td><td class="" style="--w:10%" tabindex="-1" aria-label="Dari 375 foto minum, tidak ada yang ditebak mengoperasikan radio/audio."></td><td class="benar pekat" style="--w:73%" tabindex="-1" aria-label="Dari 375 foto minum, 322 (85,9%) ditebak benar.">86</td><td class="" style="--w:10%" tabindex="-1" aria-label="Dari 375 foto minum, tidak ada yang ditebak meraih barang di belakang."></td><td class="salah" style="--w:21%" tabindex="-1" aria-label="Dari 375 foto minum, 21 (5,6%) ditebak merapikan rambut / berdandan.">6</td><td class="salah" style="--w:11%" tabindex="-1" aria-label="Dari 375 foto minum, 1 (0,3%) ditebak mengobrol dengan penumpang.">&lt;1</td></tr>
+              <tr><th scope="row"><div class="kelas">
+<svg class="rambu" data-rambu="c7" viewBox="0 0 100 100" aria-hidden="true">
+  
+  <circle cx="50" cy="50" r="48" fill="#c1121f"/><circle cx="50" cy="50" r="37.5" fill="#fff"/>
+  <path d="M23.5 23.5l53 53" stroke="#c1121f" stroke-width="6.5"/>
+  <svg x="24" y="24" width="52" height="52" viewBox="0 0 24 24" color="#14181a"><use href="#gbr-c7"/></svg>
+  
+</svg>
+<span>Meraih barang di belakang</span><small>c7</small></div></th><td class="" style="--w:10%" tabindex="-1" aria-label="Dari 332 foto meraih barang di belakang, tidak ada yang ditebak mengemudi dengan aman."></td><td class="" style="--w:10%" tabindex="-1" aria-label="Dari 332 foto meraih barang di belakang, tidak ada yang ditebak mengetik di HP (tangan kanan)."></td><td class="" style="--w:10%" tabindex="-1" aria-label="Dari 332 foto meraih barang di belakang, tidak ada yang ditebak menelepon (tangan kanan)."></td><td class="" style="--w:10%" tabindex="-1" aria-label="Dari 332 foto meraih barang di belakang, tidak ada yang ditebak mengetik di HP (tangan kiri)."></td><td class="" style="--w:10%" tabindex="-1" aria-label="Dari 332 foto meraih barang di belakang, tidak ada yang ditebak menelepon (tangan kiri)."></td><td class="" style="--w:10%" tabindex="-1" aria-label="Dari 332 foto meraih barang di belakang, tidak ada yang ditebak mengoperasikan radio/audio."></td><td class="" style="--w:10%" tabindex="-1" aria-label="Dari 332 foto meraih barang di belakang, tidak ada yang ditebak minum."></td><td class="benar pekat" style="--w:84%" tabindex="-1" aria-label="Dari 332 foto meraih barang di belakang, 330 (99,4%) ditebak benar.">99</td><td class="salah" style="--w:11%" tabindex="-1" aria-label="Dari 332 foto meraih barang di belakang, 2 (0,6%) ditebak merapikan rambut / berdandan.">1</td><td class="" style="--w:10%" tabindex="-1" aria-label="Dari 332 foto meraih barang di belakang, tidak ada yang ditebak mengobrol dengan penumpang."></td></tr>
+              <tr><th scope="row"><div class="kelas">
+<svg class="rambu" data-rambu="c8" viewBox="0 0 100 100" aria-hidden="true">
+  
+  <rect x="17" y="17" width="66" height="66" rx="7" transform="rotate(45 50 50)" fill="#f9c80e"/>
+  <rect x="21" y="21" width="58" height="58" rx="4" transform="rotate(45 50 50)" fill="none" stroke="#14181a" stroke-width="2.5"/>
+  <svg x="29" y="29" width="42" height="42" viewBox="0 0 24 24" color="#14181a"><use href="#gbr-c8"/></svg>
+  
+</svg>
+<span>Merapikan rambut / berdandan</span><small>c8</small></div></th><td class="salah" style="--w:12%" tabindex="-1" aria-label="Dari 285 foto merapikan rambut / berdandan, 3 (1,1%) ditebak mengemudi dengan aman.">1</td><td class="" style="--w:10%" tabindex="-1" aria-label="Dari 285 foto merapikan rambut / berdandan, tidak ada yang ditebak mengetik di HP (tangan kanan)."></td><td class="" style="--w:10%" tabindex="-1" aria-label="Dari 285 foto merapikan rambut / berdandan, tidak ada yang ditebak menelepon (tangan kanan)."></td><td class="" style="--w:10%" tabindex="-1" aria-label="Dari 285 foto merapikan rambut / berdandan, tidak ada yang ditebak mengetik di HP (tangan kiri)."></td><td class="" style="--w:10%" tabindex="-1" aria-label="Dari 285 foto merapikan rambut / berdandan, tidak ada yang ditebak menelepon (tangan kiri)."></td><td class="" style="--w:10%" tabindex="-1" aria-label="Dari 285 foto merapikan rambut / berdandan, tidak ada yang ditebak mengoperasikan radio/audio."></td><td class="" style="--w:10%" tabindex="-1" aria-label="Dari 285 foto merapikan rambut / berdandan, tidak ada yang ditebak minum."></td><td class="salah" style="--w:11%" tabindex="-1" aria-label="Dari 285 foto merapikan rambut / berdandan, 1 (0,4%) ditebak meraih barang di belakang.">&lt;1</td><td class="benar pekat" style="--w:84%" tabindex="-1" aria-label="Dari 285 foto merapikan rambut / berdandan, 281 (98,6%) ditebak benar.">99</td><td class="" style="--w:10%" tabindex="-1" aria-label="Dari 285 foto merapikan rambut / berdandan, tidak ada yang ditebak mengobrol dengan penumpang."></td></tr>
+              <tr><th scope="row"><div class="kelas">
+<svg class="rambu" data-rambu="c9" viewBox="0 0 100 100" aria-hidden="true">
+  
+  <rect x="17" y="17" width="66" height="66" rx="7" transform="rotate(45 50 50)" fill="#f9c80e"/>
+  <rect x="21" y="21" width="58" height="58" rx="4" transform="rotate(45 50 50)" fill="none" stroke="#14181a" stroke-width="2.5"/>
+  <svg x="29" y="29" width="42" height="42" viewBox="0 0 24 24" color="#14181a"><use href="#gbr-c9"/></svg>
+  
+</svg>
+<span>Mengobrol dengan penumpang</span><small>c9</small></div></th><td class="salah" style="--w:57%" tabindex="-1" aria-label="Dari 296 foto mengobrol dengan penumpang, 70 (23,6%) ditebak mengemudi dengan aman.">24</td><td class="" style="--w:10%" tabindex="-1" aria-label="Dari 296 foto mengobrol dengan penumpang, tidak ada yang ditebak mengetik di HP (tangan kanan)."></td><td class="" style="--w:10%" tabindex="-1" aria-label="Dari 296 foto mengobrol dengan penumpang, tidak ada yang ditebak menelepon (tangan kanan)."></td><td class="" style="--w:10%" tabindex="-1" aria-label="Dari 296 foto mengobrol dengan penumpang, tidak ada yang ditebak mengetik di HP (tangan kiri)."></td><td class="salah" style="--w:11%" tabindex="-1" aria-label="Dari 296 foto mengobrol dengan penumpang, 1 (0,3%) ditebak menelepon (tangan kiri).">&lt;1</td><td class="salah" style="--w:11%" tabindex="-1" aria-label="Dari 296 foto mengobrol dengan penumpang, 2 (0,7%) ditebak mengoperasikan radio/audio.">1</td><td class="" style="--w:10%" tabindex="-1" aria-label="Dari 296 foto mengobrol dengan penumpang, tidak ada yang ditebak minum."></td><td class="salah" style="--w:14%" tabindex="-1" aria-label="Dari 296 foto mengobrol dengan penumpang, 6 (2,0%) ditebak meraih barang di belakang.">2</td><td class="salah" style="--w:58%" tabindex="-1" aria-label="Dari 296 foto mengobrol dengan penumpang, 71 (24,0%) ditebak merapikan rambut / berdandan." data-awal>24</td><td class="benar" style="--w:42%" tabindex="-1" aria-label="Dari 296 foto mengobrol dengan penumpang, 146 (49,3%) ditebak benar.">49</td></tr>
+            </tbody>
+          </table>
+          <p class="kecil bawah">Angka di kotak adalah persen dari semua foto perilaku di baris itu.</p>
+        </div>
+        
+        <div class="geser gambar3"><div class="potong"><img src="grafik/confusion_matrix.png" alt="Confusion matrix ketiga model pada data uji"></div></div>
+        </div>
+        <div><h3>Catatan untuk ensemble</h3><ul class="teks"><li>Mengobrol dengan penumpang masih paling sulit: hanya 49% ditebak benar, 24% ditebak mengemudi dengan aman, dan 24% ditebak berdandan. Kemungkinan karena posisi tangannya mirip menyetir biasa dan bedanya terutama di arah kepala.</li><li>Minum ditebak benar di 86% foto. Sisanya kebanyakan ditebak berdandan (6%) atau mengetik di HP dengan tangan kiri (6%).</li><li>Mengemudi dengan aman ditebak mengobrol dengan penumpang di 8% foto. Jadi kedua perilaku ini saling tertukar.</li></ul></div>
+      </div>
+    </section>
+    
+
+    
+    
+    <section>
+      <h2>Analisis kesalahan</h2>
+      <p class="teks">Ensemble salah menebak 298 dari 3.525 foto uji. Pasangan di bawah paling sering tertukar. Sebabnya masih dugaan dari data dan contoh fotonya.</p>
+      <ol class="kasus">
+        <li>
+          <div class="tukar">
+<svg class="rambu" data-rambu="c9" viewBox="0 0 100 100" aria-hidden="true">
+  
+  <rect x="17" y="17" width="66" height="66" rx="7" transform="rotate(45 50 50)" fill="#f9c80e"/>
+  <rect x="21" y="21" width="58" height="58" rx="4" transform="rotate(45 50 50)" fill="none" stroke="#14181a" stroke-width="2.5"/>
+  <svg x="29" y="29" width="42" height="42" viewBox="0 0 24 24" color="#14181a"><use href="#gbr-c9"/></svg>
+  
+</svg>
+<svg class="panah" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h17M13 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="3.2"/></svg>
+<svg class="rambu" data-rambu="c8" viewBox="0 0 100 100" aria-hidden="true">
+  
+  <rect x="17" y="17" width="66" height="66" rx="7" transform="rotate(45 50 50)" fill="#f9c80e"/>
+  <rect x="21" y="21" width="58" height="58" rx="4" transform="rotate(45 50 50)" fill="none" stroke="#14181a" stroke-width="2.5"/>
+  <svg x="29" y="29" width="42" height="42" viewBox="0 0 24 24" color="#14181a"><use href="#gbr-c8"/></svg>
+  
+</svg>
+</div>
+          <div>
+            <h3>Mengobrol dengan penumpang, ditebak merapikan rambut / berdandan</h3>
+            <p class="kecil">71 foto, 24,0% dari perilaku ini dan 23,8% dari semua kesalahan.</p>
+            <p><b>Dugaan sebab:</b> 70 dari 71 foto ini berasal dari satu pengemudi (p050), dan semua foto mengobrolnya salah ditebak. Pada contoh yang diperiksa, Grad-CAM menyorot jendela dan spion.</p>
+            <p><b>Solusi:</b> Tambah variasi pengemudi, dan potong gambar ke area pengemudi supaya latar tidak ikut dipelajari.</p>
+          </div>
+        </li>
+        <li>
+          <div class="tukar">
+<svg class="rambu" data-rambu="c9" viewBox="0 0 100 100" aria-hidden="true">
+  
+  <rect x="17" y="17" width="66" height="66" rx="7" transform="rotate(45 50 50)" fill="#f9c80e"/>
+  <rect x="21" y="21" width="58" height="58" rx="4" transform="rotate(45 50 50)" fill="none" stroke="#14181a" stroke-width="2.5"/>
+  <svg x="29" y="29" width="42" height="42" viewBox="0 0 24 24" color="#14181a"><use href="#gbr-c9"/></svg>
+  
+</svg>
+<svg class="panah" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h17M13 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="3.2"/></svg>
+<svg class="rambu" data-rambu="c0" viewBox="0 0 100 100" aria-hidden="true">
+  
+  <circle cx="50" cy="50" r="48" fill="#0b4ea2"/><circle cx="50" cy="50" r="43.5" fill="none" stroke="#fff" stroke-width="2.5"/>
+  <svg x="22" y="22" width="56" height="56" viewBox="0 0 24 24" color="#fff"><use href="#gbr-c0"/></svg>
+  
+</svg>
+</div>
+          <div>
+            <h3>Mengobrol dengan penumpang, ditebak mengemudi dengan aman</h3>
+            <p class="kecil">70 foto, 23,6% dari perilaku ini dan 23,5% dari semua kesalahan.</p>
+            <p><b>Dugaan sebab:</b> Kedua tangan tetap di setir, jadi bedanya hanya arah kepala. 51 dari 70 foto berasal dari p002, dan Grad-CAM pada contohnya menyorot lengan dan pintu.</p>
+            <p><b>Solusi:</b> Tambah masukan khusus area wajah, supaya arah kepala lebih diperhatikan.</p>
+          </div>
+        </li>
+        <li>
+          <div class="tukar">
+<svg class="rambu" data-rambu="c0" viewBox="0 0 100 100" aria-hidden="true">
+  
+  <circle cx="50" cy="50" r="48" fill="#0b4ea2"/><circle cx="50" cy="50" r="43.5" fill="none" stroke="#fff" stroke-width="2.5"/>
+  <svg x="22" y="22" width="56" height="56" viewBox="0 0 24 24" color="#fff"><use href="#gbr-c0"/></svg>
+  
+</svg>
+<svg class="panah" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h17M13 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="3.2"/></svg>
+<svg class="rambu" data-rambu="c9" viewBox="0 0 100 100" aria-hidden="true">
+  
+  <rect x="17" y="17" width="66" height="66" rx="7" transform="rotate(45 50 50)" fill="#f9c80e"/>
+  <rect x="21" y="21" width="58" height="58" rx="4" transform="rotate(45 50 50)" fill="none" stroke="#14181a" stroke-width="2.5"/>
+  <svg x="29" y="29" width="42" height="42" viewBox="0 0 24 24" color="#14181a"><use href="#gbr-c9"/></svg>
+  
+</svg>
+</div>
+          <div>
+            <h3>Mengemudi dengan aman, ditebak mengobrol dengan penumpang</h3>
+            <p class="kecil">34 foto, 8,3% dari perilaku ini dan 11,4% dari semua kesalahan.</p>
+            <p><b>Dugaan sebab:</b> 33 dari 34 foto berasal dari p026. Di beberapa foto ia tersenyum atau menoleh sedikit, padahal labelnya mengemudi dengan aman.</p>
+            <p><b>Solusi:</b> Periksa ulang label foto yang meragukan, atau pakai beberapa frame berurutan sebagai masukan.</p>
+          </div>
+        </li>
+        <li>
+          <div class="tukar">
+<svg class="rambu" data-rambu="c6" viewBox="0 0 100 100" aria-hidden="true">
+  
+  <rect x="17" y="17" width="66" height="66" rx="7" transform="rotate(45 50 50)" fill="#f9c80e"/>
+  <rect x="21" y="21" width="58" height="58" rx="4" transform="rotate(45 50 50)" fill="none" stroke="#14181a" stroke-width="2.5"/>
+  <svg x="29" y="29" width="42" height="42" viewBox="0 0 24 24" color="#14181a"><use href="#gbr-c6"/></svg>
+  
+</svg>
+<svg class="panah" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h17M13 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="3.2"/></svg>
+<svg class="rambu" data-rambu="c3" viewBox="0 0 100 100" aria-hidden="true">
+  
+  <circle cx="50" cy="50" r="48" fill="#c1121f"/><circle cx="50" cy="50" r="37.5" fill="#fff"/>
+  <path d="M23.5 23.5l53 53" stroke="#c1121f" stroke-width="6.5"/>
+  <svg x="24" y="24" width="52" height="52" viewBox="0 0 24 24" color="#14181a"><use href="#gbr-c3"/></svg>
+  
+</svg>
+</div>
+          <div>
+            <h3>Minum, ditebak mengetik di HP (tangan kiri)</h3>
+            <p class="kecil">23 foto, 6,1% dari perilaku ini dan 7,7% dari semua kesalahan.</p>
+            <p><b>Dugaan sebab:</b> Semuanya foto p050. Gelasnya dipegang di depan dada, belum sampai ke mulut, sehingga posisi tangannya mirip sedang memegang HP.</p>
+            <p><b>Solusi:</b> Tambah contoh minum saat gelas jauh dari mulut, dan pakai ukuran gambar lebih besar supaya bendanya lebih jelas.</p>
+          </div>
+        </li>
+        <li>
+          <div class="tukar">
+<svg class="rambu" data-rambu="c6" viewBox="0 0 100 100" aria-hidden="true">
+  
+  <rect x="17" y="17" width="66" height="66" rx="7" transform="rotate(45 50 50)" fill="#f9c80e"/>
+  <rect x="21" y="21" width="58" height="58" rx="4" transform="rotate(45 50 50)" fill="none" stroke="#14181a" stroke-width="2.5"/>
+  <svg x="29" y="29" width="42" height="42" viewBox="0 0 24 24" color="#14181a"><use href="#gbr-c6"/></svg>
+  
+</svg>
+<svg class="panah" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h17M13 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="3.2"/></svg>
+<svg class="rambu" data-rambu="c8" viewBox="0 0 100 100" aria-hidden="true">
+  
+  <rect x="17" y="17" width="66" height="66" rx="7" transform="rotate(45 50 50)" fill="#f9c80e"/>
+  <rect x="21" y="21" width="58" height="58" rx="4" transform="rotate(45 50 50)" fill="none" stroke="#14181a" stroke-width="2.5"/>
+  <svg x="29" y="29" width="42" height="42" viewBox="0 0 24 24" color="#14181a"><use href="#gbr-c8"/></svg>
+  
+</svg>
+</div>
+          <div>
+            <h3>Minum, ditebak merapikan rambut / berdandan</h3>
+            <p class="kecil">21 foto, 5,6% dari perilaku ini dan 7,0% dari semua kesalahan.</p>
+            <p><b>Dugaan sebab:</b> Tangan sama-sama terangkat ke dekat wajah. 15 dari 21 foto berasal dari p002, dan gelasnya sebagian tertutup tangan.</p>
+            <p><b>Solusi:</b> Pakai ukuran gambar lebih besar supaya gelas lebih terlihat.</p>
+          </div>
+        </li>
+      </ol>
+      <ul class="teks bawah">
+        <li>Foto bahaya yang ditebak aman: 2 (0,1%). Foto aman yang ditebak bahaya: 10 (2,4%).</li>
+        <li>Peringatan model ragu muncul di 15,0% foto uji dan menandai 50,3% dari semua kesalahan. Akurasi tanpa peringatan 95,1%, dengan peringatan 71,6%.</li>
+        <li>10 kesalahan terjadi saat keyakinan model minimal 90%.</li>
+        <li>Kesalahan sangat bergantung pada orangnya. Mengobrol dengan penumpang salah di semua foto p002 dan p050, tapi benar di 79% foto p026 dan 90% foto p075.</li><li>Beberapa kesalahan mungkin berasal dari labelnya. Contohnya, ada foto berlabel menelepon yang HP-nya dipegang di depan badan, dan foto berlabel mengoperasikan radio yang kedua tangannya di setir. Dataset ini berasal dari video, jadi sebagian foto bisa saja diambil saat gerakannya baru mulai atau sudah selesai.</li>
+      </ul>
+      <a class="gambar" href="grafik/kesalahan_per_pengemudi.png"><img src="grafik/kesalahan_per_pengemudi.png" alt="Tingkat kesalahan tiap pengemudi uji pada tiap perilaku" loading="lazy"></a>
+      <p class="kecil bawah">Bagian foto yang salah ditebak. Makin gelap, makin sering salah. Kode c0 sampai c9 sama dengan di matriks sebelumnya.</p>
+    </section>
+    
+
+    
+    <section>
+      <h2>Kenapa pakai ensemble</h2>
+      <div class="geser sempit"><table>
+        <thead><tr><th>Kondisi</th><th>Bagian foto uji</th><th>Akurasi ensemble</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Kedua model sepakat</th><td>86,9%</td><td>94,5%</td></tr>
+          <tr><th scope="row">Kedua model berbeda pendapat</th><td>13,1%</td><td>72,1%</td></tr>
+        </tbody>
+      </table></div>
+      <p class="teks bawah">Di 6,2% foto kedua model sama-sama salah. Di 93,8% sisanya, minimal satu model benar. Halaman Deteksi memberi peringatan saat kedua model berbeda pendapat, karena akurasinya jauh lebih rendah.</p>
+    </section>
+    
+
+    
+    <section>
+      <h2>Proses training</h2>
+      <ul class="teks"><li>Grafik ini dari tahap tuning. Setelah itu, pengaturan terpilih dilatih ulang dengan data training dan validasi, jadi model akhirnya tidak punya kurva validasi.</li><li>Akurasi training mencapai lebih dari 99%, sedangkan validasi terbaik 93,9% (MobileNetV2) dan 90,5% (EfficientNetB0). Model masih sedikit overfitting, tapi jaraknya jauh lebih kecil dari versi 1.</li><li>Akurasi validasi naik tajam begitu fine-tuning dimulai, lalu mendatar. Setelah epoch terbaik, val_loss tidak turun lagi, jadi training dihentikan lebih awal.</li></ul>
+      
+      <a class="gambar" href="grafik/kurva_training.png"><img src="grafik/kurva_training.png" alt="Kurva akurasi dan loss training serta validasi kedua model" loading="lazy"></a>
+    </section>
+    
+
+    
+    <section>
+      <h2>Tuning pengaturan training</h2>
+      <p class="teks">Pengaturan dipilih dari F1 di data validasi. Data uji tidak dipakai untuk memilih.</p>
+      <div class="geser"><table>
+        <thead><tr><th>Model</th><th>Pengaturan</th><th>Akurasi validasi</th><th>F1 validasi</th><th>Epoch terbaik</th><th>Dipakai</th></tr></thead>
+        <tbody>
+          <tr class="best"><th scope="row">MobileNetV2</th><td>sedang</td><td>93,9%</td><td>93,3%</td><td>11</td><td>Ya</td></tr>
+          <tr class=""><th scope="row">MobileNetV2</th><td>kuat</td><td>93,7%</td><td>92,9%</td><td>12</td><td>Tidak</td></tr>
+          <tr class=""><th scope="row">EfficientNetB0</th><td>sedang</td><td>89,6%</td><td>88,3%</td><td>9</td><td>Tidak</td></tr>
+          <tr class="best"><th scope="row">EfficientNetB0</th><td>kuat</td><td>90,5%</td><td>89,4%</td><td>7</td><td>Ya</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+    
+
+    
+    <section>
+      <h2>Pemeriksaan masalah model</h2>
+      <div class="geser"><table class="periksa">
+        <thead><tr><th>Masalah</th><th>MobileNetV2</th><th>EfficientNetB0</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Kebocoran data<small>Pengemudi yang sama ada di data latih dan uji. Harus 0.</small></th><td><b class="aman">Aman</b><small>0 pengemudi</small></td><td><b class="aman">Aman</b><small>0 pengemudi</small></td></tr>
+          <tr><th scope="row">Overfitting<small>Akurasi training dikurangi validasi. Batas 15 poin.</small></th><td><b class="aman">Aman</b><small>6,0 poin</small></td><td><b class="aman">Aman</b><small>8,7 poin</small></td></tr>
+          <tr><th scope="row">Underfitting<small>Akurasi di data latih. Minimal 85%.</small></th><td><b class="aman">Aman</b><small>99,9%</small></td><td><b class="aman">Aman</b><small>99,2%</small></td></tr>
+          <tr><th scope="row">Kelas lemah<small>Recall terendah dari 10 perilaku. Minimal 50%.</small></th><td><b class="aman">Aman</b><small>53,7%, Mengobrol dengan penumpang</small></td><td><b class="awas">Perlu perhatian</b><small>34,8%, Mengobrol dengan penumpang</small></td></tr>
+          <tr><th scope="row">Bias prediksi<small>Jumlah tebakan dibanding jumlah asli. Batas 1,5 kali.</small></th><td><b class="awas">Perlu perhatian</b><small>1,58 kali, Merapikan rambut / berdandan</small></td><td><b class="aman">Aman</b><small>1,46 kali, Merapikan rambut / berdandan</small></td></tr>
+          <tr><th scope="row">Merata antar orang<small>Akurasi terendah dari semua pengemudi uji. Minimal 60%.</small></th><td><b class="aman">Aman</b><small>80,8%, p002</small></td><td><b class="aman">Aman</b><small>70,5%, p050</small></td></tr>
+          <tr><th scope="row">Kalibrasi<small>Rata-rata selisih keyakinan dan akurasi (ECE). Batas 0,10.</small></th><td><b class="aman">Aman</b><small>0,054</small></td><td><b class="aman">Aman</b><small>0,083</small></td></tr>
+        </tbody>
+      </table></div>
+      <p class="kecil bawah">Batas di tabel ini ditentukan khusus untuk proyek ini.</p>
+    </section>
+    
+
+    
+    <section>
+      <h2>Akurasi tiap pengemudi uji</h2>
+      <div class="geser sempit"><table>
+        <thead><tr><th>Pengemudi</th><th>MobileNetV2</th><th>EfficientNetB0</th></tr></thead>
+        <tbody><tr><th scope="row">p002</th><td>80,8%</td><td>83,9%</td></tr><tr><th scope="row">p026</th><td>93,3%</td><td>93,0%</td></tr><tr><th scope="row">p050</th><td>87,5%</td><td>70,5%</td></tr><tr><th scope="row">p075</th><td>96,2%</td><td>91,6%</td></tr></tbody>
+      </table></div>
+    </section>
+    
+
+    <section>
+      <h2>Pembagian data</h2>
+      <div class="geser sempit"><table>
+        <thead><tr><th>Bagian</th><th>Pengemudi</th><th>Foto</th></tr></thead>
+        <tbody><tr><th scope="row">Training</th><td>18</td><td>15.538</td></tr><tr><th scope="row">Validasi</th><td>4</td><td>3.361</td></tr><tr><th scope="row">Uji</th><td>4</td><td>3.525</td></tr></tbody>
+      </table></div>
+      <p class="teks bawah">Setelah tuning selesai, data training dan validasi digabung untuk melatih model akhir. Data dibagi per pengemudi karena foto orang yang sama hampir kembar (diambil dari video). Kalau diacak, orang yang sama muncul di data latih dan uji, lalu akurasinya terlalu tinggi. Pada percobaan singkat, split acak memberi akurasi validasi 95,4%, sedangkan split per pengemudi 56,7%.</p>
+    </section>
+
+
+  </main>
+
+  <footer>
+    <p>Fakhar Hanif. UAP Praktikum Machine Learning 2026.</p>
+    <p>Dataset: State Farm Distracted Driver Detection, Kaggle.</p>
+  </footer>
+</body>
+</html>

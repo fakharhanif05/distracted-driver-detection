@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Deteksi Pengemudi Terdistraksi</title>
+  <!-- Animasi pindah halaman. Harus sebelum file CSS lain, kalau tidak browser membatalkannya. -->
+  <style>@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }</style>
+  <link rel="icon" href="static/ikon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&display=swap">
+  <link rel="stylesheet" href="static/css/style.css">
+  <script>window.AKURASI_BEDA = 0.7214;</script>
+  <!-- Versi GitHub Pages -->
+  <script>window.DATA_MODEL = {"anggota": ["mobilenetv2", "efficientnetb0"], "batasYakin": 0.5, "kelas": [{"advice": "Pertahankan: dua tangan di setir dan pandangan ke jalan.", "code": "c0", "label": "Mengemudi dengan aman", "risk": "aman"}, {"advice": "Menepi dulu sebelum membalas pesan.", "code": "c1", "label": "Mengetik di HP (tangan kanan)", "risk": "bahaya"}, {"advice": "Pakai handsfree atau menepi saat menerima telepon.", "code": "c2", "label": "Menelepon (tangan kanan)", "risk": "bahaya"}, {"advice": "Menepi dulu sebelum membalas pesan.", "code": "c3", "label": "Mengetik di HP (tangan kiri)", "risk": "bahaya"}, {"advice": "Pakai handsfree atau menepi saat menerima telepon.", "code": "c4", "label": "Menelepon (tangan kiri)", "risk": "bahaya"}, {"advice": "Atur musik atau navigasi sebelum mulai jalan.", "code": "c5", "label": "Mengoperasikan radio/audio", "risk": "waspada"}, {"advice": "Minum saat berhenti, misalnya di lampu merah atau rest area.", "code": "c6", "label": "Minum", "risk": "waspada"}, {"advice": "Taruh barang penting dalam jangkauan sebelum berangkat.", "code": "c7", "label": "Meraih barang di belakang", "risk": "bahaya"}, {"advice": "Rapikan diri sebelum berangkat, bukan saat menyetir.", "code": "c8", "label": "Merapikan rambut / berdandan", "risk": "waspada"}, {"advice": "Boleh mengobrol, tapi tetap lihat ke jalan, jangan menoleh.", "code": "c9", "label": "Mengobrol dengan penumpang", "risk": "waspada"}], "nama": {"efficientnetb0": "EfficientNetB0", "ensemble": "Ensemble (rata-rata 2 model)", "mobilenetv2": "MobileNetV2"}, "risiko": {"aman": "Aman", "bahaya": "Bahaya", "waspada": "Waspada"}, "tukar": {"1": 3, "2": 4, "3": 1, "4": 2}};</script>
+  <script src="static/js/prediksi_browser.js" type="module"></script>
+  
+  <!-- blocking="render": halaman digambar setelah hasil terakhir dipulihkan, supaya daftar rambu tidak berkedip dulu -->
+  <script src="static/js/main.js" defer blocking="render"></script>
+</head>
+<body>
+  
+<!-- Gambar di dalam rambu -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs fill="none" stroke="currentColor" stroke-width="2">
+    <symbol id="gbr-c0" viewBox="0 0 24 24"><g class="gbr"><circle cx="12" cy="12" r="9.5"/><circle cx="12" cy="12" r="2.6"/><path d="M2.8 10.5l6.8.6M21.2 10.5l-6.8.6M12 14.6v6.9"/></g></symbol>
+    <symbol id="gbr-c1" viewBox="0 0 24 24"><g class="gbr"><rect x="6.5" y="2" width="11" height="20" rx="2"/><path d="M9.5 6.5h5M9.5 10h5M9.5 13.5h3M11 18.7h2"/></g></symbol>
+    <symbol id="gbr-c2" viewBox="0 0 24 24"><g class="gbr"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></g></symbol>
+    <symbol id="gbr-c3" viewBox="0 0 24 24"><use href="#gbr-c1"/></symbol>
+    <symbol id="gbr-c4" viewBox="0 0 24 24"><use href="#gbr-c2"/></symbol>
+    <symbol id="gbr-c5" viewBox="0 0 24 24"><g class="gbr"><rect x="2" y="8.5" width="20" height="12.5" rx="1.5"/><circle cx="8" cy="14.8" r="3"/><path d="M14.5 12.8h4.5M14.5 16.8h4.5M6 8.5L17 3"/></g></symbol>
+    <symbol id="gbr-c6" viewBox="0 0 24 24"><g class="gbr"><path d="M4.5 8h15M6 8l1.4 13.5h9.2L18 8M12 8l1.6-6H17"/></g></symbol>
+    <symbol id="gbr-c7" viewBox="0 0 24 24"><g class="gbr"><rect x="11" y="9.5" width="11" height="11.5" rx="1.5"/><path d="M14 9.5V7a2.5 2.5 0 0 1 5 0v2.5M1.5 15h6.5M5 11.5L8.5 15 5 18.5"/></g></symbol>
+    <symbol id="gbr-c8" viewBox="0 0 24 24"><g class="gbr"><path d="M2.5 5.5h19V11h-19zM4 11v8.5M8 11v8.5M12 11v8.5M16 11v8.5M20 11v8.5"/></g></symbol>
+    <symbol id="gbr-c9" viewBox="0 0 24 24"><g class="gbr"><path d="M2 3.5h13V12H8l-3 3v-3H2zM18.5 8.5H22V17h-2.5v3l-3-3H10"/></g></symbol>
+  </defs>
+</svg>
+
+  <header class="papan">
+    <div class="papan-isi">
+      <div>
+        <h1>Deteksi Pengemudi Terdistraksi</h1>
+        <p>Pilih foto pengemudi dari kamera dasbor. Model menebak perilakunya dan menandai bagian foto yang paling memengaruhi tebakan.</p>
+      </div>
+      <nav aria-label="Halaman">
+        
+        <a href="./" aria-current="page"><svg class="panah" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h17M13 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="3.2"/></svg>Deteksi</a>
+        
+        <a href="analisis.html" ><svg class="panah" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h17M13 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="3.2"/></svg>Analisis</a>
+        
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    
+    
+
+    <section class="alat">
+      <div class="masukan">
+        <label id="dropzone" class="bingkai">
+          <input id="file-input" class="sembunyi" type="file" accept="image/jpeg,image/png,image/webp">
+          <img id="preview" alt="Foto yang dipilih" draggable="false" hidden>
+          <span id="dropzone-text"><strong>Pilih foto</strong> atau seret ke sini<small>JPG, PNG, atau WEBP, maksimal 8 MB</small><small class="laptop">Bisa juga ditempel dengan Ctrl+V</small></span>
+        </label>
+        <p id="ganti" class="kecil" hidden>Klik foto untuk menggantinya.</p>
+
+        <fieldset>
+          <legend>Model</legend>
+          
+          <label class="pilihan"><input type="radio" name="model" value="ensemble" checked><span>Ensemble<small>gabungan kedua model</small></span><span class="akurasi">akurasi uji 91,5%</span></label>
+          
+          
+          <label class="pilihan"><input type="radio" name="model" value="mobilenetv2" ><span>MobileNetV2</span><span class="akurasi">akurasi uji 90,1%</span></label>
+          
+          <label class="pilihan"><input type="radio" name="model" value="efficientnetb0" ><span>EfficientNetB0</span><span class="akurasi">akurasi uji 85,8%</span></label>
+          
+        </fieldset>
+
+        <label class="pilihan setir"><input id="rhd" type="checkbox"><span>Mobil setir kanan<small>Data latih berisi mobil setir kiri. Centang ini supaya foto dibalik dulu, lalu label tangan kiri dan kanan ditukar lagi. Masih percobaan.</small></span></label>
+
+        <button id="predict-btn" type="button" disabled>Deteksi perilaku</button>
+        <p id="error" class="pesan pesan-error" role="alert" hidden></p>
+      </div>
+
+      <div id="result-card" class="keluaran" aria-live="polite">
+        <div id="daftar">
+          <h2>10 perilaku yang dikenali</h2>
+          <ul class="daftar">
+            
+            <li>
+<svg class="rambu" data-rambu="c1" viewBox="0 0 100 100" aria-hidden="true">
+  
+  <circle cx="50" cy="50" r="48" fill="#c1121f"/><circle cx="50" cy="50" r="37.5" fill="#fff"/>
+  <path d="M23.5 23.5l53 53" stroke="#c1121f" stroke-width="6.5"/>
+  <svg x="24" y="24" width="52" height="52" viewBox="0 0 24 24" color="#14181a"><use href="#gbr-c1"/></svg>
+  
+</svg>
+<span>Mengetik di HP (tangan kanan)</span></li>
+            
+            <li>
+<svg class="rambu" data-rambu="c2" viewBox="0 0 100 100" aria-hidden="true">
+  
+  <circle cx="50" cy="50" r="48" fill="#c1121f"/><circle cx="50" cy="50" r="37.5" fill="#fff"/>
+  <path d="M23.5 23.5l53 53" stroke="#c1121f" stroke-width="6.5"/>
+  <svg x="24" y="24" width="52" height="52" viewBox="0 0 24 24" color="#14181a"><use href="#gbr-c2"/></svg>
+  
+</svg>
+<span>Menelepon (tangan kanan)</span></li>
+            
+            <li>
+<svg class="rambu" data-rambu="c3" viewBox="0 0 100 100" aria-hidden="true">
+  
+  <circle cx="50" cy="50" r="48" fill="#c1121f"/><circle cx="50" cy="50" r="37.5" fill="#fff"/>
+  <path d="M23.5 23.5l53 53" stroke="#c1121f" stroke-width="6.5"/>
+  <svg x="24" y="24" width="52" height="52" viewBox="0 0 24 24" color="#14181a"><use href="#gbr-c3"/></svg>
+  
+</svg>
+<span>Mengetik di HP (tangan kiri)</span></li>
+            
+            <li>
+<svg class="rambu" data-rambu="c4" viewBox="0 0 100 100" aria-hidden="true">
+  
+  <circle cx="50" cy="50" r="48" fill="#c1121f"/><circle cx="50" cy="50" r="37.5" fill="#fff"/>
+  <path d="M23.5 23.5l53 53" stroke="#c1121f" stroke-width="6.5"/>
+  <svg x="24" y="24" width="52" height="52" viewBox="0 0 24 24" color="#14181a"><use href="#gbr-c4"/></svg>
+  
+</svg>
+<span>Menelepon (tangan kiri)</span></li>
+            
+            <li>
+<svg class="rambu" data-rambu="c7" viewBox="0 0 100 100" aria-hidden="true">
+  
+  <circle cx="50" cy="50" r="48" fill="#c1121f"/><circle cx="50" cy="50" r="37.5" fill="#fff"/>
+  <path d="M23.5 23.5l53 53" stroke="#c1121f" stroke-width="6.5"/>
+  <svg x="24" y="24" width="52" height="52" viewBox="0 0 24 24" color="#14181a"><use href="#gbr-c7"/></svg>
+  
+</svg>
+<span>Meraih barang di belakang</span></li>
+            
+            <li>
+<svg class="rambu" data-rambu="c5" viewBox="0 0 100 100" aria-hidden="true">
+  
+  <rect x="17" y="17" width="66" height="66" rx="7" transform="rotate(45 50 50)" fill="#f9c80e"/>
+  <rect x="21" y="21" width="58" height="58" rx="4" transform="rotate(45 50 50)" fill="none" stroke="#14181a" stroke-width="2.5"/>
+  <svg x="29" y="29" width="42" height="42" viewBox="0 0 24 24" color="#14181a"><use href="#gbr-c5"/></svg>
+  
+</svg>
+<span>Mengoperasikan radio/audio</span></li>
+            
+            <li>
+<svg class="rambu" data-rambu="c6" viewBox="0 0 100 100" aria-hidden="true">
+  
+  <rect x="17" y="17" width="66" height="66" rx="7" transform="rotate(45 50 50)" fill="#f9c80e"/>
+  <rect x="21" y="21" width="58" height="58" rx="4" transform="rotate(45 50 50)" fill="none" stroke="#14181a" stroke-width="2.5"/>
+  <svg x="29" y="29" width="42" height="42" viewBox="0 0 24 24" color="#14181a"><use href="#gbr-c6"/></svg>
+  
+</svg>
+<span>Minum</span></li>
+            
+            <li>
+<svg class="rambu" data-rambu="c8" viewBox="0 0 100 100" aria-hidden="true">
+  
+  <rect x="17" y="17" width="66" height="66" rx="7" transform="rotate(45 50 50)" fill="#f9c80e"/>
+  <rect x="21" y="21" width="58" height="58" rx="4" transform="rotate(45 50 50)" fill="none" stroke="#14181a" stroke-width="2.5"/>
+  <svg x="29" y="29" width="42" height="42" viewBox="0 0 24 24" color="#14181a"><use href="#gbr-c8"/></svg>
+  
+</svg>
+<span>Merapikan rambut / berdandan</span></li>
+            
+            <li>
+<svg class="rambu" data-rambu="c9" viewBox="0 0 100 100" aria-hidden="true">
+  
+  <rect x="17" y="17" width="66" height="66" rx="7" transform="rotate(45 50 50)" fill="#f9c80e"/>
+  <rect x="21" y="21" width="58" height="58" rx="4" transform="rotate(45 50 50)" fill="none" stroke="#14181a" stroke-width="2.5"/>
+  <svg x="29" y="29" width="42" height="42" viewBox="0 0 24 24" color="#14181a"><use href="#gbr-c9"/></svg>
+  
+</svg>
+<span>Mengobrol dengan penumpang</span></li>
+            
+            <li>
+<svg class="rambu" data-rambu="c0" viewBox="0 0 100 100" aria-hidden="true">
+  
+  <circle cx="50" cy="50" r="48" fill="#0b4ea2"/><circle cx="50" cy="50" r="43.5" fill="none" stroke="#fff" stroke-width="2.5"/>
+  <svg x="22" y="22" width="56" height="56" viewBox="0 0 24 24" color="#fff"><use href="#gbr-c0"/></svg>
+  
+</svg>
+<span>Mengemudi dengan aman</span></li>
+            
+          </ul>
+          <p class="kecil">Rambu merah berarti bahaya, kuning waspada, biru aman. Tingkat risiko dibuat khusus untuk aplikasi ini.</p>
+        </div>
+        <div id="results" hidden></div>
+      </div>
+    </section>
+
+    <section id="probabilitas" hidden>
+      <h2>Probabilitas tiap perilaku</h2>
+      <div class="geser tabel-bar" id="tabel-prob"></div>
+    </section>
+
+    <div class="dua">
+      <section id="cara-kerja">
+        <h2>Cara kerja</h2>
+        <dl>
+          <dt>Praproses</dt>
+          <dd>Foto diubah ke 224×224 piksel. Normalisasi piksel ada di dalam model, jadi caranya sama dengan saat training.</dd>
+          <dt>Klasifikasi</dt>
+          <dd>CNN hasil <em>transfer learning</em> dari ImageNet memberi probabilitas untuk 10 perilaku, dan yang tertinggi jadi tebakan. Ensemble merata-rata probabilitas kedua model dulu.</dd>
+          <dt>Grad-CAM</dt>
+          <dd>Gradien probabilitas kelas terhadap feature map konvolusi terakhir dipakai untuk mewarnai foto. Bagian merah paling memengaruhi tebakan.</dd>
+          
+          <dt>Di browser</dt>
+          <dd>Kedua model dijalankan langsung di browser dengan TensorFlow.js, jadi foto tidak dikirim ke server.</dd>
+          
+        </dl>
+      </section>
+      <section id="batasan">
+        <h2>Batasan</h2>
+        <ul class="teks">
+          <li>Model belajar dari foto sisi penumpang di mobil setir kiri. Foto dari sudut lain, misalnya webcam dari depan, kemungkinan besar salah ditebak.</li>
+          <li>Dataset hanya berisi 26 pengemudi, jadi variasi orang dan mobilnya terbatas.</li>
+          <li>Model selalu memilih satu dari 10 perilaku, termasuk untuk foto yang bukan pengemudi.</li>
+        </ul>
+      </section>
+    </div>
+
+  </main>
+
+  <footer>
+    <p>Fakhar Hanif. UAP Praktikum Machine Learning 2026.</p>
+    <p>Dataset: State Farm Distracted Driver Detection, Kaggle.</p>
+  </footer>
+</body>
+</html>
