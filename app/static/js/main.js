@@ -140,7 +140,7 @@ async function deteksi() {
   }
 }
 
-// Versi GitHub Pages menjalankan model di browser (prediksi_browser.js), versi Flask di server
+// Di GitHub Pages model dijalankan di browser (prediksi_browser.js). Kalau web dijalankan lewat app.py, model ada di server.
 const prediksi = window.prediksiBrowser || prediksiServer;
 
 async function prediksiServer(file, model, rhd, signal) {

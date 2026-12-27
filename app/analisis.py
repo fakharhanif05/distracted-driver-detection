@@ -13,6 +13,8 @@ GRAFIK = ("confusion_matrix.png", "kurva_training.png", "kesalahan_per_pengemudi
 
 CATATAN = {
     2: {
+        "versi": "Model yang dipakai di web ini adalah versi 2. Versi 1 terlalu hafal foto pengemudi di data latih, jadi training diulang dengan augmentasi yang lebih kuat, tuning, dan data latih dari 22 pengemudi (sebelumnya 18).",
+        "tuning": "Tiap model dilatih dengan dua pengaturan. Pengaturan kuat memakai augmentasi, dropout, dan regularisasi yang lebih besar daripada pengaturan sedang.",
         "confusion": [
             "Mengobrol dengan penumpang masih paling sulit: hanya 49% ditebak benar, 24% ditebak mengemudi dengan aman, dan 24% ditebak berdandan. Kemungkinan karena posisi tangannya mirip menyetir biasa dan bedanya terutama di arah kepala.",
             "Minum ditebak benar di 86% foto. Sisanya kebanyakan ditebak berdandan (6%) atau mengetik di HP dengan tangan kiri (6%).",
@@ -21,7 +23,7 @@ CATATAN = {
         "kurva": [
             "Grafik ini dari tahap tuning. Setelah itu, pengaturan terpilih dilatih ulang dengan data training dan validasi, jadi model akhirnya tidak punya kurva validasi.",
             "Akurasi training mencapai lebih dari 99%, sedangkan validasi terbaik 93,9% (MobileNetV2) dan 90,5% (EfficientNetB0). Model masih sedikit overfitting, tapi jaraknya jauh lebih kecil dari versi 1.",
-            "Akurasi validasi naik tajam begitu fine-tuning dimulai, lalu mendatar. Setelah epoch terbaik, val_loss tidak turun lagi, jadi training dihentikan lebih awal.",
+            "Akurasi validasi naik tajam begitu fine-tuning dimulai, lalu mendatar. Setelah epoch terbaik, loss validasi tidak turun lagi, jadi training dihentikan lebih awal.",
         ],
         "pasangan": {  # (asli, tebakan): (dugaan sebab, solusi), ditulis setelah melihat fotonya di notebook 03
             ("c9", "c8"): (
@@ -167,7 +169,7 @@ def _ringkasan(models, nama, terbaik, n_test, lama):
 
     if lama and terbaik in lama["models"]:
         beda = (m["accuracy"] - lama["models"][terbaik]["accuracy"]) * 100
-        kalimat.append(f"Akurasinya {'naik' if beda >= 0 else 'turun'} {angka(abs(beda), 1)} poin dari training versi 1.")
+        kalimat.append(f"Akurasinya {'naik' if beda >= 0 else 'turun'} {angka(abs(beda), 1)} poin dibanding model versi 1.")
     return kalimat
 
 

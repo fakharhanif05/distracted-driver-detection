@@ -1,27 +1,24 @@
 # Deteksi Perilaku Pengemudi Terdistraksi
 
-Aplikasi web untuk mengenali 10 perilaku pengemudi dari satu foto kamera dasbor. Modelnya MobileNetV2, EfficientNetB0, dan gabungan keduanya (ensemble).
+Aplikasi web untuk mengenali 10 perilaku pengemudi dari satu foto kamera dasbor, misalnya mengetik di HP, menelepon, atau minum. Modelnya MobileNetV2, EfficientNetB0, dan gabungan keduanya (ensemble).
 
 ![Python](https://img.shields.io/badge/Python-3.11--3.12-3776AB?logo=python&logoColor=white)
 ![TensorFlow](https://img.shields.io/badge/TensorFlow-Keras-FF6F00?logo=tensorflow&logoColor=white)
 ![Flask](https://img.shields.io/badge/Flask-Web-000000?logo=flask&logoColor=white)
 ![PDM](https://img.shields.io/badge/PDM-package%20manager-AC75D7)
 
-| | |
-|---|---|
-| Nama | Fakhar Hanif |
-| Kelas | A |
-| Proyek | UAP Praktikum Machine Learning 2026, Universitas Muhammadiyah Malang |
-| Live demo | https://fakharhanif05.github.io/distracted-driver-detection/ |
+**Live demo:** https://fakharhanif05.github.io/distracted-driver-detection/
+
+Dibuat oleh Fakhar Hanif.
 
 ## Daftar Isi
 1. [Deskripsi Proyek](#1-deskripsi-proyek)
-2. [Dataset](#2-dataset)
-3. [Model](#3-model)
-4. [Hasil dan Analisis](#4-hasil-dan-analisis)
-5. [Fitur Web](#5-fitur-web)
-6. [Instalasi](#6-instalasi)
-7. [Live Demo](#7-live-demo)
+2. [Live Demo](#2-live-demo)
+3. [Fitur Web](#3-fitur-web)
+4. [Instalasi](#4-instalasi)
+5. [Dataset](#5-dataset)
+6. [Model](#6-model)
+7. [Hasil dan Analisis](#7-hasil-dan-analisis)
 8. [Struktur Folder](#8-struktur-folder)
 9. [Referensi](#9-referensi)
 
@@ -38,9 +35,59 @@ Mengawasi hal ini lewat rekaman kamera kabin butuh waktu lama kalau ditonton sat
 1. Mengklasifikasikan 10 perilaku pengemudi dari foto.
 2. Membandingkan MobileNetV2, EfficientNetB0, dan ensemble dari akurasi, F1-score, ukuran, dan kecepatannya.
 3. Menampilkan bagian foto yang memengaruhi tebakan model dengan Grad-CAM [9].
-4. Membuat web yang bisa dipakai untuk mencoba modelnya.
+4. Membuat web supaya modelnya bisa dicoba siapa saja.
 
-## 2. Dataset
+## 2. Live Demo
+Web ini bisa langsung dicoba di [fakharhanif05.github.io/distracted-driver-detection](https://fakharhanif05.github.io/distracted-driver-detection/), tanpa instalasi. Pakai foto pengemudi yang diambil dari sisi penumpang, karena model dilatih dengan foto dari sudut itu.
+
+Kedua model dijalankan di browser dengan [TensorFlow.js](https://www.tensorflow.org/js), jadi foto tidak dikirim ke server. Saat pertama dibuka, browser mengunduh kedua model sebesar 13 MB.
+
+## 3. Fitur Web
+Halaman Deteksi:
+- Pilih foto dengan klik, seret, atau Ctrl+V, lalu pilih modelnya: MobileNetV2, EfficientNetB0, atau ensemble.
+- Hasil tampil sebagai rambu lalu lintas: merah untuk bahaya, kuning untuk waspada, biru untuk aman.
+- Grad-CAM tiap model yang bisa dibandingkan dengan foto aslinya, dan tabel probabilitas 10 perilaku.
+- Peringatan kalau kedua model tidak sepakat atau keyakinannya di bawah 50%.
+- Mode mobil setir kanan: foto dibalik dulu, lalu label tangan kiri dan kanan ditukar.
+
+Halaman Analisis berisi perbandingan model, confusion matrix yang tiap kotaknya bisa ditunjuk, hasil tuning, dan analisis kesalahan. Angkanya dibaca dari `models/metrics.json` dan `models/error_analysis.json`.
+
+## 4. Instalasi
+
+### Menjalankan web di komputer sendiri
+Butuh Python 3.11 atau 3.12 dan [PDM](https://pdm-project.org). Model hasil training sudah ada di folder `models/`.
+
+```bash
+git clone https://github.com/fakharhanif05/distracted-driver-detection.git
+cd distracted-driver-detection
+pip install pdm
+pdm install
+pdm run web
+```
+
+Di Windows, simpan proyek di folder yang alamatnya pendek, misalnya `C:\proyek`. Nama file di dalam TensorFlow panjang, jadi `pdm install` gagal kalau alamat folder proyek lebih dari 71 karakter.
+
+Setelah itu buka `http://localhost:5000`. Fiturnya sama dengan live demo, tapi modelnya dijalankan oleh Python (Flask dan TensorFlow), bukan oleh browser.
+
+### Mengulang training di Kaggle
+1. Buka [halaman kompetisi](https://www.kaggle.com/competitions/state-farm-distracted-driver-detection), klik Join Competition, dan setujui aturannya.
+2. Buat notebook dari tab Code, lalu import `notebooks/02_training_kaggle_v2.ipynb`.
+3. Pilih GPU T4 x2 dan nyalakan Internet (keduanya butuh akun yang nomor HP-nya sudah diverifikasi).
+4. Jalankan semua sel. Prosesnya sekitar 2 jam.
+5. Simpan `mobilenetv2.keras`, `efficientnetb0.keras`, dan `metrics.json` ke `models/`, dan isi folder `figures/` ke `reports/figures/`.
+
+Untuk error analysis, import `notebooks/03_error_analysis.ipynb` dan tambahkan output notebook training lewat Add Input. GPU tidak diperlukan. Simpan `error_analysis.json` ke `models/`.
+
+### Memperbarui live demo
+Live demo disajikan GitHub Pages dari folder `docs/`. Isinya dibuat dari `app/` dan `models/`, jadi kalau salah satunya berubah, buat ulang sebelum push:
+
+```bash
+pdm run docs
+```
+
+Bobot model di `docs/` disimpan 16-bit supaya ukuran unduhannya setengah. Karena itu persentase di live demo bisa sedikit berbeda dari web yang dijalankan di komputer sendiri. Pada 10 foto yang dicoba, selisihnya paling besar 0,07 poin, atau 0,71 poin kalau pilihan Mobil setir kanan dicentang.
+
+## 5. Dataset
 
 Dataset yang dipakai adalah [State Farm Distracted Driver Detection](https://www.kaggle.com/competitions/state-farm-distracted-driver-detection/data) dari Kaggle [6]. Isinya 22.424 foto berlabel dari 26 pengemudi, berukuran 640×480 piksel. Sebelum masuk ke model, foto diubah ke 224×224.
 
@@ -73,7 +120,7 @@ Data dibagi berdasarkan pengemudi. Foto di dataset ini diambil dari video, jadi 
 
 Dataset tidak disertakan di repository ini karena aturan kompetisi melarangnya. Foto dataset di output notebook juga dihapus.
 
-## 3. Model
+## 6. Model
 
 Kedua model memakai *transfer learning* dari ImageNet dengan susunan yang sama:
 
@@ -105,7 +152,7 @@ Setiap training punya dua tahap. Tahap pertama melatih lapisan klasifikasi saja 
 
 Augmentasi tidak memakai *horizontal flip* karena foto yang dibalik mengubah tangan kanan menjadi tangan kiri, padahal keduanya kelas yang berbeda.
 
-## 4. Hasil dan Analisis
+## 7. Hasil dan Analisis
 
 Hasil pada data uji (4 pengemudi yang fotonya tidak dipakai saat training):
 
@@ -119,7 +166,7 @@ Precision, recall, dan F1 adalah rata-rata dari 10 kelas (*macro average*). Wakt
 
 Ensemble paling akurat, jadi dipakai sebagai pilihan awal di web. Selisihnya dengan MobileNetV2 hanya 1,4 poin, sedangkan waktunya 2,7 kali lebih lama. Untuk perangkat kecil di dalam mobil, MobileNetV2 lebih cocok.
 
-EfficientNetB0 kalah dari MobileNetV2 walaupun parameternya lebih banyak. Selisih terbesarnya ada di pengemudi p050: 70,5% dibanding 87,5%.
+EfficientNetB0 kalah dari MobileNetV2 walaupun parameternya lebih banyak. Selisih terbesarnya ada di pengemudi p050 (kode pengemudi di dataset): 70,5% dibanding 87,5%.
 
 Kedua model sepakat di 86,9% foto uji, dan akurasi ensemble di situ 94,5%. Saat tebakan keduanya berbeda, akurasinya turun ke 72,1%. Karena itu web memberi peringatan kalau kedua model tidak sepakat.
 
@@ -156,7 +203,7 @@ Epoch terbaik dipilih dari `val_loss` terendah dan sudah termasuk 3 epoch tahap 
 Setelah tuning, jarak akurasi training dan validasi 6,0 poin di MobileNetV2 dan 8,7 poin di EfficientNetB0. Model masih sedikit overfitting.
 
 ### Perbandingan dengan versi 1
-Pada versi 1, akurasi training sekitar 96% tapi validasinya hanya 62% (MobileNetV2) dan 76% (EfficientNetB0). Versi 2 memakai cara fine-tuning yang berbeda, augmentasi dan regularisasi yang lebih kuat, tuning, dan latih ulang dengan 22 pengemudi. Data ujinya sama.
+Model yang dipakai sekarang adalah hasil training kedua (versi 2). Pada training pertama (versi 1), akurasi training sekitar 96% tapi validasinya hanya 62% (MobileNetV2) dan 76% (EfficientNetB0). Versi 2 memakai cara fine-tuning yang berbeda, augmentasi dan regularisasi yang lebih kuat, tuning, dan latih ulang dengan 22 pengemudi. Data ujinya sama.
 
 | Model | Akurasi versi 1 | Akurasi versi 2 | F1 versi 1 | F1 versi 2 |
 |---|---|---|---|---|
@@ -201,70 +248,21 @@ Beberapa label di dataset juga meragukan. Contohnya, ada foto berlabel menelepon
 
 Langkah berikutnya adalah menambah foto pengemudi di mobil setir kanan, terutama dari Indonesia, lalu mencoba deteksi dari video.
 
-## 5. Fitur Web
-Halaman Deteksi:
-- Unggah foto dengan klik, seret, atau Ctrl+V, lalu pilih MobileNetV2, EfficientNetB0, atau ensemble.
-- Hasil tampil sebagai rambu lalu lintas: merah untuk bahaya, kuning untuk waspada, biru untuk aman.
-- Grad-CAM tiap model yang bisa dibandingkan dengan foto aslinya, dan tabel probabilitas 10 perilaku.
-- Peringatan kalau kedua model tidak sepakat atau keyakinannya di bawah 50%.
-- Mode mobil setir kanan: foto dibalik dulu, lalu label tangan kiri dan kanan ditukar.
-
-Halaman Analisis berisi perbandingan model, confusion matrix yang tiap kotaknya bisa ditunjuk, hasil tuning, dan analisis kesalahan. Angkanya dibaca dari `models/metrics.json` dan `models/error_analysis.json`.
-
-## 6. Instalasi
-
-### Menjalankan web
-Butuh Python 3.11 atau 3.12 dan [PDM](https://pdm-project.org). Model hasil training sudah ada di folder `models/`.
-
-```bash
-git clone https://github.com/fakharhanif05/distracted-driver-detection.git
-cd distracted-driver-detection
-pip install pdm
-pdm install
-pdm run web
-```
-
-Di Windows, simpan project di folder yang alamatnya pendek, misalnya `C:\uap`. Nama file di dalam TensorFlow panjang, jadi `pdm install` gagal kalau alamat folder project lebih dari 71 karakter.
-
-Buka `http://localhost:5000`, lalu unggah foto pengemudi yang diambil dari sisi penumpang.
-
-### Mengulang training di Kaggle
-1. Buka [halaman kompetisi](https://www.kaggle.com/competitions/state-farm-distracted-driver-detection), klik Join Competition, dan setujui aturannya.
-2. Buat notebook dari tab Code, lalu import `notebooks/02_training_kaggle_v2.ipynb`.
-3. Pilih GPU T4 x2 dan nyalakan Internet (keduanya butuh akun yang nomor HP-nya sudah diverifikasi).
-4. Jalankan semua sel. Prosesnya sekitar 2 jam.
-5. Simpan `mobilenetv2.keras`, `efficientnetb0.keras`, dan `metrics.json` ke `models/`, dan isi folder `figures/` ke `reports/figures/`.
-
-Untuk error analysis, import `notebooks/03_error_analysis.ipynb` dan tambahkan output notebook training lewat Add Input. GPU tidak diperlukan. Simpan `error_analysis.json` ke `models/`.
-
-## 7. Live Demo
-https://fakharhanif05.github.io/distracted-driver-detection/
-
-GitHub Pages tidak bisa menjalankan Python, jadi di versi online kedua model dijalankan di browser dengan [TensorFlow.js](https://www.tensorflow.org/js). Foto tidak dikirim ke server. Saat pertama dibuka, browser mengunduh kedua model sebesar 13 MB.
-
-Tampilan, praproses, ensemble, dan Grad-CAM-nya sama dengan versi Flask. Bobot modelnya disimpan 16-bit supaya ukurannya setengah, sehingga hasilnya sedikit berbeda. Pada 10 foto contoh, selisih probabilitasnya paling besar 0,07 poin, atau 0,71 poin kalau pilihan Mobil setir kanan dicentang.
-
-Isi folder `docs/` dibuat dari web Flask dan model di `models/`. Kalau salah satunya berubah, buat ulang dengan:
-
-```bash
-pdm run docs
-```
-
 ## 8. Struktur Folder
 ```
-app/
+app/                web untuk dijalankan di komputer sendiri (Flask)
   app.py            routing halaman dan API
   inference.py      prediksi, ensemble, Grad-CAM
   analisis.py       isi halaman Analisis
   labels.py         nama kelas, tingkat risiko, saran
   templates/        HTML
-  static/           CSS, JavaScript, dan ikon tab
-docs/               versi web untuk GitHub Pages, dibuat oleh scripts/buat_docs.py
+  static/           CSS, JavaScript, font, ikon tab, dan TensorFlow.js untuk live demo
+docs/               live demo, dibuat oleh scripts/buat_docs.py
 models/             model hasil training dan metriknya (v1/ = versi 1)
 notebooks/          training versi 1, training versi 2, error analysis
-reports/            grafik hasil training
-scripts/            mengubah web dan model ke versi GitHub Pages
-pyproject.toml
+reports/            grafik hasil training (v1/ = versi 1)
+scripts/            membuat isi docs/ dari app/ dan models/
+pyproject.toml      daftar library dan perintah pdm
 ```
 
 ## 9. Referensi

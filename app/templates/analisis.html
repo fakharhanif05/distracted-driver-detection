@@ -23,12 +23,13 @@
           <tr><th scope="row">{{ b.nama }}</th>{% for teks, juara in b.sel %}<td class="{{ 'best' if juara }}">{{ teks }}</td>{% endfor %}</tr>{% endfor %}
         </tbody>
       </table></div>
-      <p class="kecil bawah">Angka tebal adalah yang terbaik di kolomnya. Precision, recall, dan F1 adalah rata-rata dari 10 perilaku (macro). Latensi diukur di CPU Kaggle tanpa Grad-CAM. Parameter, ukuran, dan latensi ensemble adalah jumlah dari kedua model.</p>
+      <p class="kecil bawah">Angka tebal adalah yang terbaik di kolomnya. Precision, recall, dan F1 adalah rata-rata dari 10 perilaku (macro). Latensi adalah waktu untuk menebak satu foto, diukur di CPU Kaggle tanpa Grad-CAM. Parameter, ukuran, dan latensi ensemble adalah jumlah dari kedua model.</p>
     </section>
 
     {% if a.versi_lama %}
     <section>
-      <h2>Versi 1 dan versi {{ a.versi }}</h2>
+      <h2>Perbandingan dengan versi 1</h2>
+      {% if a.catatan.versi %}<p class="teks">{{ a.catatan.versi }}</p>{% endif %}
       <div class="geser"><table>
         <thead><tr><th>Model</th><th>Akurasi versi 1</th><th>Akurasi versi {{ a.versi }}</th><th>F1 versi 1</th><th>F1 versi {{ a.versi }}</th></tr></thead>
         <tbody>{% for nama, lama, baru in a.versi_lama %}
@@ -84,7 +85,7 @@
     {% set k = a.kesalahan %}
     <section>
       <h2>Analisis kesalahan</h2>
-      <p class="teks">Ensemble salah menebak {{ k.n_wrong | angka }} dari {{ k.n_test | angka }} foto uji. Pasangan di bawah paling sering tertukar. Sebabnya masih dugaan dari data dan contoh fotonya.</p>
+      <p class="teks">Ensemble salah menebak {{ k.n_wrong | angka }} dari {{ k.n_test | angka }} foto uji. Pasangan di bawah paling sering tertukar. Sebabnya masih dugaan dari data dan contoh fotonya. Kode seperti p050 dipakai dataset untuk menandai pengemudi.</p>
       <ol class="kasus">{% for p in k.pairs %}
         <li>
           <div class="tukar">{{ rambu(p.asli) }}<svg class="panah" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h17M13 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="3.2"/></svg>{{ rambu(p.tebakan) }}</div>
@@ -133,7 +134,7 @@
     {% if a.eksperimen %}
     <section>
       <h2>Tuning pengaturan training</h2>
-      <p class="teks">Pengaturan dipilih dari F1 di data validasi. Data uji tidak dipakai untuk memilih.</p>
+      <p class="teks">{% if a.catatan.tuning %}{{ a.catatan.tuning }} {% endif %}Pengaturan dipilih dari F1 di data validasi. Data uji tidak dipakai untuk memilih.</p>
       <div class="geser"><table>
         <thead><tr><th>Model</th><th>Pengaturan</th><th>Akurasi validasi</th><th>F1 validasi</th><th>Epoch terbaik</th><th>Dipakai</th></tr></thead>
         <tbody>{% for e in a.eksperimen %}
@@ -172,7 +173,7 @@
         <thead><tr><th>Bagian</th><th>Pengemudi</th><th>Foto</th></tr></thead>
         <tbody>{% for nama, orang, foto in a.split %}<tr><th scope="row">{{ nama }}</th><td>{{ orang }}</td><td>{{ foto | angka }}</td></tr>{% endfor %}</tbody>
       </table></div>
-      <p class="teks bawah">{% if a.eksperimen %}Setelah tuning selesai, data training dan validasi digabung untuk melatih model akhir. {% endif %}Data dibagi per pengemudi karena foto orang yang sama hampir kembar (diambil dari video). Kalau diacak, orang yang sama muncul di data latih dan uji, lalu akurasinya terlalu tinggi.{% if a.bocor %} Pada percobaan singkat, split acak memberi akurasi validasi {{ a.bocor.random_split_val_accuracy | pct }}, sedangkan split per pengemudi {{ a.bocor.driver_split_val_accuracy | pct }}.{% endif %}</p>
+      <p class="teks bawah">{% if a.eksperimen %}Setelah tuning selesai, data training dan validasi digabung untuk melatih model akhir. {% endif %}Data dibagi per pengemudi karena foto orang yang sama hampir kembar (diambil dari video). Kalau diacak, orang yang sama muncul di data latih dan uji, lalu akurasinya terlalu tinggi.{% if a.bocor %} Pada percobaan singkat, pembagian acak memberi akurasi validasi {{ a.bocor.random_split_val_accuracy | pct }}, sedangkan pembagian per pengemudi {{ a.bocor.driver_split_val_accuracy | pct }}.{% endif %}</p>
     </section>
 {% endif %}
 {% endblock %}

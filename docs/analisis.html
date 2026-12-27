@@ -7,9 +7,7 @@
   <!-- Animasi pindah halaman. Harus sebelum file CSS lain, kalau tidak browser membatalkannya. -->
   <style>@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }</style>
   <link rel="icon" href="static/ikon.svg" type="image/svg+xml">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&display=swap">
+  <link rel="preload" href="static/font/overpass.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="static/css/style.css">
   <script src="static/js/analisis.js" defer></script>
 </head>
@@ -52,7 +50,7 @@
 
     <section>
       <h2>Ringkasan</h2>
-      <ul class="teks"><li>Ensemble (rata-rata 2 model) paling akurat: 91,5% dari 3.525 foto uji ditebak benar.</li><li>Dibanding MobileNetV2 sendirian, ensemble naik 1,4 poin, tapi waktunya 515 ms per foto, sedangkan MobileNetV2 191 ms.</li><li>Perilaku yang paling mudah dikenali adalah mengoperasikan radio/audio (F1 98,8%), yang paling sulit mengobrol dengan penumpang (F1 61,0%).</li><li>Akurasinya naik 22,7 poin dari training versi 1.</li></ul>
+      <ul class="teks"><li>Ensemble (rata-rata 2 model) paling akurat: 91,5% dari 3.525 foto uji ditebak benar.</li><li>Dibanding MobileNetV2 sendirian, ensemble naik 1,4 poin, tapi waktunya 515 ms per foto, sedangkan MobileNetV2 191 ms.</li><li>Perilaku yang paling mudah dikenali adalah mengoperasikan radio/audio (F1 98,8%), yang paling sulit mengobrol dengan penumpang (F1 61,0%).</li><li>Akurasinya naik 22,7 poin dibanding model versi 1.</li></ul>
     </section>
 
     <section>
@@ -65,12 +63,13 @@
           <tr><th scope="row">Ensemble (rata-rata 2 model)</th><td class="best">91,5%</td><td class="best">91,5%</td><td class="best">91,0%</td><td class="best">90,6%</td><td class="">6,33 juta</td><td class="">26,8 MB</td><td class="">515 ms</td></tr>
         </tbody>
       </table></div>
-      <p class="kecil bawah">Angka tebal adalah yang terbaik di kolomnya. Precision, recall, dan F1 adalah rata-rata dari 10 perilaku (macro). Latensi diukur di CPU Kaggle tanpa Grad-CAM. Parameter, ukuran, dan latensi ensemble adalah jumlah dari kedua model.</p>
+      <p class="kecil bawah">Angka tebal adalah yang terbaik di kolomnya. Precision, recall, dan F1 adalah rata-rata dari 10 perilaku (macro). Latensi adalah waktu untuk menebak satu foto, diukur di CPU Kaggle tanpa Grad-CAM. Parameter, ukuran, dan latensi ensemble adalah jumlah dari kedua model.</p>
     </section>
 
     
     <section>
-      <h2>Versi 1 dan versi 2</h2>
+      <h2>Perbandingan dengan versi 1</h2>
+      <p class="teks">Model yang dipakai di web ini adalah versi 2. Versi 1 terlalu hafal foto pengemudi di data latih, jadi training diulang dengan augmentasi yang lebih kuat, tuning, dan data latih dari 22 pengemudi (sebelumnya 18).</p>
       <div class="geser"><table>
         <thead><tr><th>Model</th><th>Akurasi versi 1</th><th>Akurasi versi 2</th><th>F1 versi 1</th><th>F1 versi 2</th></tr></thead>
         <tbody>
@@ -383,7 +382,7 @@ c9</th></tr></thead>
     
     <section>
       <h2>Analisis kesalahan</h2>
-      <p class="teks">Ensemble salah menebak 298 dari 3.525 foto uji. Pasangan di bawah paling sering tertukar. Sebabnya masih dugaan dari data dan contoh fotonya.</p>
+      <p class="teks">Ensemble salah menebak 298 dari 3.525 foto uji. Pasangan di bawah paling sering tertukar. Sebabnya masih dugaan dari data dan contoh fotonya. Kode seperti p050 dipakai dataset untuk menandai pengemudi.</p>
       <ol class="kasus">
         <li>
           <div class="tukar">
@@ -537,7 +536,7 @@ c9</th></tr></thead>
     
     <section>
       <h2>Proses training</h2>
-      <ul class="teks"><li>Grafik ini dari tahap tuning. Setelah itu, pengaturan terpilih dilatih ulang dengan data training dan validasi, jadi model akhirnya tidak punya kurva validasi.</li><li>Akurasi training mencapai lebih dari 99%, sedangkan validasi terbaik 93,9% (MobileNetV2) dan 90,5% (EfficientNetB0). Model masih sedikit overfitting, tapi jaraknya jauh lebih kecil dari versi 1.</li><li>Akurasi validasi naik tajam begitu fine-tuning dimulai, lalu mendatar. Setelah epoch terbaik, val_loss tidak turun lagi, jadi training dihentikan lebih awal.</li></ul>
+      <ul class="teks"><li>Grafik ini dari tahap tuning. Setelah itu, pengaturan terpilih dilatih ulang dengan data training dan validasi, jadi model akhirnya tidak punya kurva validasi.</li><li>Akurasi training mencapai lebih dari 99%, sedangkan validasi terbaik 93,9% (MobileNetV2) dan 90,5% (EfficientNetB0). Model masih sedikit overfitting, tapi jaraknya jauh lebih kecil dari versi 1.</li><li>Akurasi validasi naik tajam begitu fine-tuning dimulai, lalu mendatar. Setelah epoch terbaik, loss validasi tidak turun lagi, jadi training dihentikan lebih awal.</li></ul>
       
       <a class="gambar" href="grafik/kurva_training.png"><img src="grafik/kurva_training.png" alt="Kurva akurasi dan loss training serta validasi kedua model" loading="lazy"></a>
     </section>
@@ -546,7 +545,7 @@ c9</th></tr></thead>
     
     <section>
       <h2>Tuning pengaturan training</h2>
-      <p class="teks">Pengaturan dipilih dari F1 di data validasi. Data uji tidak dipakai untuk memilih.</p>
+      <p class="teks">Tiap model dilatih dengan dua pengaturan. Pengaturan kuat memakai augmentasi, dropout, dan regularisasi yang lebih besar daripada pengaturan sedang. Pengaturan dipilih dari F1 di data validasi. Data uji tidak dipakai untuk memilih.</p>
       <div class="geser"><table>
         <thead><tr><th>Model</th><th>Pengaturan</th><th>Akurasi validasi</th><th>F1 validasi</th><th>Epoch terbaik</th><th>Dipakai</th></tr></thead>
         <tbody>
@@ -594,14 +593,14 @@ c9</th></tr></thead>
         <thead><tr><th>Bagian</th><th>Pengemudi</th><th>Foto</th></tr></thead>
         <tbody><tr><th scope="row">Training</th><td>18</td><td>15.538</td></tr><tr><th scope="row">Validasi</th><td>4</td><td>3.361</td></tr><tr><th scope="row">Uji</th><td>4</td><td>3.525</td></tr></tbody>
       </table></div>
-      <p class="teks bawah">Setelah tuning selesai, data training dan validasi digabung untuk melatih model akhir. Data dibagi per pengemudi karena foto orang yang sama hampir kembar (diambil dari video). Kalau diacak, orang yang sama muncul di data latih dan uji, lalu akurasinya terlalu tinggi. Pada percobaan singkat, split acak memberi akurasi validasi 95,4%, sedangkan split per pengemudi 56,7%.</p>
+      <p class="teks bawah">Setelah tuning selesai, data training dan validasi digabung untuk melatih model akhir. Data dibagi per pengemudi karena foto orang yang sama hampir kembar (diambil dari video). Kalau diacak, orang yang sama muncul di data latih dan uji, lalu akurasinya terlalu tinggi. Pada percobaan singkat, pembagian acak memberi akurasi validasi 95,4%, sedangkan pembagian per pengemudi 56,7%.</p>
     </section>
 
 
   </main>
 
   <footer>
-    <p>Fakhar Hanif. UAP Praktikum Machine Learning 2026.</p>
+    <p>Dibuat oleh Fakhar Hanif, 2026.</p>
     <p>Dataset: State Farm Distracted Driver Detection, Kaggle.</p>
   </footer>
 </body>

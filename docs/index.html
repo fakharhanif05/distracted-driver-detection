@@ -7,9 +7,7 @@
   <!-- Animasi pindah halaman. Harus sebelum file CSS lain, kalau tidak browser membatalkannya. -->
   <style>@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }</style>
   <link rel="icon" href="static/ikon.svg" type="image/svg+xml">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&display=swap">
+  <link rel="preload" href="static/font/overpass.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="static/css/style.css">
   <script>window.AKURASI_BEDA = 0.7214;</script>
   <!-- Versi GitHub Pages -->
@@ -205,11 +203,11 @@
         <h2>Cara kerja</h2>
         <dl>
           <dt>Praproses</dt>
-          <dd>Foto diubah ke 224×224 piksel. Normalisasi piksel ada di dalam model, jadi caranya sama dengan saat training.</dd>
+          <dd>Foto diubah ke 224×224 piksel, sama dengan ukuran foto saat model dilatih.</dd>
           <dt>Klasifikasi</dt>
-          <dd>CNN hasil <em>transfer learning</em> dari ImageNet memberi probabilitas untuk 10 perilaku, dan yang tertinggi jadi tebakan. Ensemble merata-rata probabilitas kedua model dulu.</dd>
+          <dd>Modelnya CNN yang sudah dilatih dengan lebih dari satu juta gambar umum (ImageNet), lalu dilatih lagi dengan foto pengemudi. Cara ini disebut <em>transfer learning</em>. Model memberi probabilitas untuk 10 perilaku, dan yang tertinggi jadi tebakan. Ensemble merata-rata probabilitas kedua model dulu.</dd>
           <dt>Grad-CAM</dt>
-          <dd>Gradien probabilitas kelas terhadap feature map konvolusi terakhir dipakai untuk mewarnai foto. Bagian merah paling memengaruhi tebakan.</dd>
+          <dd>Menghitung bagian foto mana yang paling memengaruhi tebakan, dari gradien di lapisan konvolusi terakhir. Merah berarti pengaruhnya besar, biru berarti kecil.</dd>
           
           <dt>Di browser</dt>
           <dd>Kedua model dijalankan langsung di browser dengan TensorFlow.js, jadi foto tidak dikirim ke server.</dd>
@@ -229,7 +227,7 @@
   </main>
 
   <footer>
-    <p>Fakhar Hanif. UAP Praktikum Machine Learning 2026.</p>
+    <p>Dibuat oleh Fakhar Hanif, 2026.</p>
     <p>Dataset: State Farm Distracted Driver Detection, Kaggle.</p>
   </footer>
 </body>

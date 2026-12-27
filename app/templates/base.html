@@ -7,9 +7,7 @@
   <!-- Animasi pindah halaman. Harus sebelum file CSS lain, kalau tidak browser membatalkannya. -->
   <style>@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }</style>
   <link rel="icon" href="{{ url_for('static', filename='ikon.svg') }}" type="image/svg+xml">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&display=swap">
+  <link rel="preload" href="{{ url_for('static', filename='font/overpass.woff2') }}" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
   {% block skrip %}{% endblock %}
 </head>
@@ -34,7 +32,7 @@
   </main>
 
   <footer>
-    <p>Fakhar Hanif. UAP Praktikum Machine Learning 2026.</p>
+    <p>Dibuat oleh Fakhar Hanif, 2026.</p>
     <p>Dataset: State Farm Distracted Driver Detection, Kaggle.</p>
   </footer>
 </body>

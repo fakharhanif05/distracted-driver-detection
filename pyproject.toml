@@ -1,7 +1,7 @@
 [project]
 name = "distracted-driver-detection"
 version = "0.1.0"
-description = "Deteksi perilaku pengemudi terdistraksi dari citra kamera dasbor (UAP Praktikum Machine Learning 2026)"
+description = "Deteksi perilaku pengemudi terdistraksi dari foto kamera dasbor"
 readme = "README.md"
 requires-python = ">=3.11,<3.13"
 dependencies = [

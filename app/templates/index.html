@@ -59,11 +59,11 @@
         <h2>Cara kerja</h2>
         <dl>
           <dt>Praproses</dt>
-          <dd>Foto diubah ke 224×224 piksel. Normalisasi piksel ada di dalam model, jadi caranya sama dengan saat training.</dd>
+          <dd>Foto diubah ke 224×224 piksel, sama dengan ukuran foto saat model dilatih.</dd>
           <dt>Klasifikasi</dt>
-          <dd>CNN hasil <em>transfer learning</em> dari ImageNet memberi probabilitas untuk 10 perilaku, dan yang tertinggi jadi tebakan. Ensemble merata-rata probabilitas kedua model dulu.</dd>
+          <dd>Modelnya CNN yang sudah dilatih dengan lebih dari satu juta gambar umum (ImageNet), lalu dilatih lagi dengan foto pengemudi. Cara ini disebut <em>transfer learning</em>. Model memberi probabilitas untuk 10 perilaku, dan yang tertinggi jadi tebakan. Ensemble merata-rata probabilitas kedua model dulu.</dd>
           <dt>Grad-CAM</dt>
-          <dd>Gradien probabilitas kelas terhadap feature map konvolusi terakhir dipakai untuk mewarnai foto. Bagian merah paling memengaruhi tebakan.</dd>
+          <dd>Menghitung bagian foto mana yang paling memengaruhi tebakan, dari gradien di lapisan konvolusi terakhir. Merah berarti pengaruhnya besar, biru berarti kecil.</dd>
           {% if data_model %}
           <dt>Di browser</dt>
           <dd>Kedua model dijalankan langsung di browser dengan TensorFlow.js, jadi foto tidak dikirim ke server.</dd>
