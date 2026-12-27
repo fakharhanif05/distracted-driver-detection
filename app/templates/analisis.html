@@ -1,0 +1,180 @@
+{% extends "base.html" %}
+{% from "_rambu.html" import rambu %}
+{% macro batang(nilai, tebal) %}<td class="{{ 'best' if tebal }}"><div class="sel"><i style="--p:{{ (nilai * 100) | round(1) }}%"></i><span>{{ nilai | pct }}</span></div></td>{% endmacro %}
+
+{% block judul %}Analisis Model - Deteksi Pengemudi Terdistraksi{% endblock %}
+{% block kepala %}Analisis Model{% endblock %}
+{% block pengantar %}Hasil pengujian model pada pengemudi yang fotonya tidak dipakai saat training.{% endblock %}
+
+{% block isi %}
+{% if not a %}
+    <p class="pesan">Belum ada hasil training. Jalankan notebook training, lalu taruh <code>metrics.json</code> di folder <code>models/</code>.</p>
+{% else %}
+    <section>
+      <h2>Ringkasan</h2>
+      <ul class="teks">{% for k in a.ringkasan %}<li>{{ k }}</li>{% endfor %}</ul>
+    </section>
+
+    <section>
+      <h2>Perbandingan model</h2>
+      <div class="geser"><table>
+        <thead><tr><th>Model</th>{% for k in a.perbandingan.kolom %}<th>{{ k }}</th>{% endfor %}</tr></thead>
+        <tbody>{% for b in a.perbandingan.baris %}
+          <tr><th scope="row">{{ b.nama }}</th>{% for teks, juara in b.sel %}<td class="{{ 'best' if juara }}">{{ teks }}</td>{% endfor %}</tr>{% endfor %}
+        </tbody>
+      </table></div>
+      <p class="kecil bawah">Angka tebal adalah yang terbaik di kolomnya. Precision, recall, dan F1 adalah rata-rata dari 10 perilaku (macro). Latensi diukur di CPU Kaggle tanpa Grad-CAM. Parameter, ukuran, dan latensi ensemble adalah jumlah dari kedua model.</p>
+    </section>
+
+    {% if a.versi_lama %}
+    <section>
+      <h2>Versi 1 dan versi {{ a.versi }}</h2>
+      <div class="geser"><table>
+        <thead><tr><th>Model</th><th>Akurasi versi 1</th><th>Akurasi versi {{ a.versi }}</th><th>F1 versi 1</th><th>F1 versi {{ a.versi }}</th></tr></thead>
+        <tbody>{% for nama, lama, baru in a.versi_lama %}
+          <tr><th scope="row">{{ nama }}</th><td>{{ lama.accuracy | pct }}</td><td class="{{ 'best' if baru.accuracy > lama.accuracy }}">{{ baru.accuracy | pct }}</td><td>{{ lama.f1_macro | pct }}</td><td class="{{ 'best' if baru.f1_macro > lama.f1_macro }}">{{ baru.f1_macro | pct }}</td></tr>{% endfor %}
+        </tbody>
+      </table></div>
+      <p class="kecil bawah">Kedua versi diuji pada pengemudi yang sama. Angka tebal berarti versi baru lebih baik.</p>
+    </section>
+    {% endif %}
+
+    <section>
+      <h2>Nilai F1 tiap perilaku</h2>
+      <p class="teks">F1 menggabungkan precision (dari semua tebakan perilaku itu, berapa yang benar) dan recall (dari semua foto perilaku itu, berapa yang dikenali). Diurutkan dari yang paling mudah dikenali.</p>
+      <div class="geser tabel-bar"><table>
+        <thead><tr><th>Perilaku</th>{% for n in a.nama %}<th>{{ n | replace(" (rata-rata 2 model)", "") }}</th>{% endfor %}</tr></thead>
+        <tbody>{% for b in a.per_kelas %}
+          <tr><th scope="row"><div class="kelas">{{ rambu(b.kelas) }}<span>{{ b.kelas.label }}</span></div></th>{% for n in b.nilai %}{{ batang(n, n == b.nilai | max) }}{% endfor %}</tr>{% endfor %}
+        </tbody>
+      </table></div>
+    </section>
+
+    {% if "confusion_matrix.png" in a.grafik %}
+    <section class="matriks">
+      <h2>Perilaku yang sering tertukar</h2>
+      <p class="teks">Baris adalah perilaku asli, kolom adalah tebakan model. Kotak di diagonal berarti tebakan benar, sisanya salah tebak.</p>
+      <div class="tab" role="radiogroup" aria-label="Model">
+        <label><input type="radio" name="matriks" value="2" checked>Ensemble</label>
+        <label><input type="radio" name="matriks" value="0">MobileNetV2</label>
+        <label><input type="radio" name="matriks" value="1">EfficientNetB0</label>
+      </div>
+      <div class="dua matriks-isi">
+        <div>
+        {% if a.kesalahan and a.kesalahan.matriks %}
+        <div class="ens">
+          <p id="isi-kotak" class="isi-kotak">Tunjuk kotak untuk melihat jumlah fotonya.</p>
+          <table class="kotak" role="grid" aria-label="Confusion matrix ensemble dalam persen">
+            <thead><tr><td></td>{% for b in a.kesalahan.matriks %}<th scope="col" aria-label="{{ b.kelas.label }}">{{ rambu(b.kelas) }}{{ b.kelas.code }}</th>{% endfor %}</tr></thead>
+            <tbody>{% for b in a.kesalahan.matriks %}
+              <tr><th scope="row"><div class="kelas">{{ rambu(b.kelas) }}<span>{{ b.kelas.label }}</span><small>{{ b.kelas.code }}</small></div></th>{% for s in b.sel %}<td class="{{ s.jenis }}{{ ' pekat' if s.warna > 50 and s.jenis == 'benar' }}" style="--w:{{ s.warna }}%" tabindex="-1" aria-label="{{ s.teks }}"{{ ' data-awal' if s.awal }}>{{ s.persen }}</td>{% endfor %}</tr>{% endfor %}
+            </tbody>
+          </table>
+          <p class="kecil bawah">Angka di kotak adalah persen dari semua foto perilaku di baris itu.</p>
+        </div>
+        {% endif %}
+        <div class="geser gambar3"><div class="potong"><img src="{{ url_for('grafik', nama='confusion_matrix.png') }}" alt="Confusion matrix ketiga model pada data uji"></div></div>
+        </div>
+        {% if a.catatan.confusion %}<div><h3>Catatan untuk ensemble</h3><ul class="teks">{% for k in a.catatan.confusion %}<li>{{ k }}</li>{% endfor %}</ul></div>{% endif %}
+      </div>
+    </section>
+    {% endif %}
+
+    {% if a.kesalahan %}
+    {% set k = a.kesalahan %}
+    <section>
+      <h2>Analisis kesalahan</h2>
+      <p class="teks">Ensemble salah menebak {{ k.n_wrong | angka }} dari {{ k.n_test | angka }} foto uji. Pasangan di bawah paling sering tertukar. Sebabnya masih dugaan dari data dan contoh fotonya.</p>
+      <ol class="kasus">{% for p in k.pairs %}
+        <li>
+          <div class="tukar">{{ rambu(p.asli) }}<svg class="panah" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h17M13 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="3.2"/></svg>{{ rambu(p.tebakan) }}</div>
+          <div>
+            <h3>{{ p.asli.label }}, ditebak {{ p.tebakan.label | kecil }}</h3>
+            <p class="kecil">{{ p.count | angka }} foto, {{ p.share_of_class | pct }} dari perilaku ini dan {{ p.share_of_errors | pct }} dari semua kesalahan.</p>
+            <p><b>Dugaan sebab:</b> {{ p.cause }}.</p>
+            <p><b>Solusi:</b> {{ p.solution }}.</p>
+          </div>
+        </li>{% endfor %}
+      </ol>
+      <ul class="teks bawah">
+        <li>Foto bahaya yang ditebak aman: {{ k.risk.missed_danger.count | angka }} ({{ k.risk.missed_danger.share | pct }}). Foto aman yang ditebak bahaya: {{ k.risk.false_alarm.count | angka }} ({{ k.risk.false_alarm.share | pct }}).</li>
+        {% if k.uncertain_rule.acc_flagged is not none and k.uncertain_rule.acc_unflagged is not none %}<li>Peringatan model ragu muncul di {{ k.uncertain_rule.flagged | pct }} foto uji dan menandai {{ k.uncertain_rule.errors_caught | pct }} dari semua kesalahan. Akurasi tanpa peringatan {{ k.uncertain_rule.acc_unflagged | pct }}, dengan peringatan {{ k.uncertain_rule.acc_flagged | pct }}.</li>{% endif %}
+        <li>{{ k.confident_wrong.count | angka }} kesalahan terjadi saat keyakinan model minimal {{ k.confident_wrong.threshold | pct(0) }}.</li>
+        {% for t in a.catatan.kesalahan %}<li>{{ t }}</li>{% endfor %}
+      </ul>
+      {% if "kesalahan_per_pengemudi.png" in a.grafik %}<a class="gambar" href="{{ url_for('grafik', nama='kesalahan_per_pengemudi.png') }}"><img src="{{ url_for('grafik', nama='kesalahan_per_pengemudi.png') }}" alt="Tingkat kesalahan tiap pengemudi uji pada tiap perilaku" loading="lazy"></a>
+      <p class="kecil bawah">Bagian foto yang salah ditebak. Makin gelap, makin sering salah. Kode c0 sampai c9 sama dengan di matriks sebelumnya.</p>{% endif %}
+    </section>
+    {% endif %}
+
+    {% if a.ensemble %}
+    <section>
+      <h2>Kenapa pakai ensemble</h2>
+      <div class="geser sempit"><table>
+        <thead><tr><th>Kondisi</th><th>Bagian foto uji</th><th>Akurasi ensemble</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Kedua model sepakat</th><td>{{ a.ensemble.agreement | pct }}</td><td>{{ a.ensemble.acc_when_agree | pct }}</td></tr>
+          <tr><th scope="row">Kedua model berbeda pendapat</th><td>{{ (1 - a.ensemble.agreement | round(3)) | pct }}</td><td>{{ a.ensemble.acc_when_disagree | pct }}</td></tr>
+        </tbody>
+      </table></div>
+      <p class="teks bawah">Di {{ a.ensemble.both_wrong | pct }} foto kedua model sama-sama salah. Di {{ a.ensemble.oracle_accuracy | pct }} sisanya, minimal satu model benar. Halaman Deteksi memberi peringatan saat kedua model berbeda pendapat, karena akurasinya jauh lebih rendah.</p>
+    </section>
+    {% endif %}
+
+    {% if "kurva_training.png" in a.grafik %}
+    <section>
+      <h2>Proses training</h2>
+      {% if a.catatan.kurva %}<ul class="teks">{% for k in a.catatan.kurva %}<li>{{ k }}</li>{% endfor %}</ul>
+      {% else %}<p class="teks">Kalau garis training terus membaik sementara validasi berhenti, model mulai menghafal data latih.</p>{% endif %}
+      <a class="gambar" href="{{ url_for('grafik', nama='kurva_training.png') }}"><img src="{{ url_for('grafik', nama='kurva_training.png') }}" alt="Kurva akurasi dan loss training serta validasi kedua model" loading="lazy"></a>
+    </section>
+    {% endif %}
+
+    {% if a.eksperimen %}
+    <section>
+      <h2>Tuning pengaturan training</h2>
+      <p class="teks">Pengaturan dipilih dari F1 di data validasi. Data uji tidak dipakai untuk memilih.</p>
+      <div class="geser"><table>
+        <thead><tr><th>Model</th><th>Pengaturan</th><th>Akurasi validasi</th><th>F1 validasi</th><th>Epoch terbaik</th><th>Dipakai</th></tr></thead>
+        <tbody>{% for e in a.eksperimen %}
+          <tr class="{{ 'best' if e.selected }}"><th scope="row">{{ e.nama }}</th><td>{{ e.config }}</td><td>{{ e.accuracy | pct }}</td><td>{{ e.f1_macro | pct }}</td><td>{{ e.best_epoch }}</td><td>{{ "Ya" if e.selected else "Tidak" }}</td></tr>{% endfor %}
+        </tbody>
+      </table></div>
+    </section>
+    {% endif %}
+
+    {% if a.kesehatan %}
+    <section>
+      <h2>Pemeriksaan masalah model</h2>
+      <div class="geser"><table class="periksa">
+        <thead><tr><th>Masalah</th>{% for n in a.kesehatan.model %}<th>{{ n }}</th>{% endfor %}</tr></thead>
+        <tbody>{% for b in a.kesehatan.baris %}
+          <tr><th scope="row">{{ b.nama }}<small>{{ b.arti }}</small></th>{% for teks, aman in b.hasil %}<td><b class="{{ 'aman' if aman else 'awas' }}">{{ "Aman" if aman else "Perlu perhatian" }}</b><small>{{ teks }}</small></td>{% endfor %}</tr>{% endfor %}
+        </tbody>
+      </table></div>
+      <p class="kecil bawah">Batas di tabel ini ditentukan khusus untuk proyek ini.</p>
+    </section>
+    {% endif %}
+
+    {% if a.pengemudi %}
+    <section>
+      <h2>Akurasi tiap pengemudi uji</h2>
+      <div class="geser sempit"><table>
+        <thead><tr><th>Pengemudi</th>{% for n in a.pengemudi.model %}<th>{{ n }}</th>{% endfor %}</tr></thead>
+        <tbody>{% for p, nilai in a.pengemudi.baris %}<tr><th scope="row">{{ p }}</th>{% for n in nilai %}<td>{{ n | pct }}</td>{% endfor %}</tr>{% endfor %}</tbody>
+      </table></div>
+    </section>
+    {% endif %}
+
+    <section>
+      <h2>Pembagian data</h2>
+      <div class="geser sempit"><table>
+        <thead><tr><th>Bagian</th><th>Pengemudi</th><th>Foto</th></tr></thead>
+        <tbody>{% for nama, orang, foto in a.split %}<tr><th scope="row">{{ nama }}</th><td>{{ orang }}</td><td>{{ foto | angka }}</td></tr>{% endfor %}</tbody>
+      </table></div>
+      <p class="teks bawah">{% if a.eksperimen %}Setelah tuning selesai, data training dan validasi digabung untuk melatih model akhir. {% endif %}Data dibagi per pengemudi karena foto orang yang sama hampir kembar (diambil dari video). Kalau diacak, orang yang sama muncul di data latih dan uji, lalu akurasinya terlalu tinggi.{% if a.bocor %} Pada percobaan singkat, split acak memberi akurasi validasi {{ a.bocor.random_split_val_accuracy | pct }}, sedangkan split per pengemudi {{ a.bocor.driver_split_val_accuracy | pct }}.{% endif %}</p>
+    </section>
+{% endif %}
+{% endblock %}
+
+{% block skrip %}<script src="{{ url_for('static', filename='js/analisis.js') }}" defer></script>{% endblock %}

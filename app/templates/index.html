@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+{% from "_rambu.html" import rambu %}
+{% macro akurasi_uji(kode) %}{% if kode in akurasi %}<span class="akurasi">akurasi uji {{ akurasi[kode] | pct }}</span>{% endif %}{% endmacro %}
+
+{% block kepala %}Deteksi Pengemudi Terdistraksi{% endblock %}
+{% block pengantar %}Pilih foto pengemudi dari kamera dasbor. Model menebak perilakunya dan menandai bagian foto yang paling memengaruhi tebakan.{% endblock %}
+
+{% block isi %}
+    {% if not models %}
+    <p class="pesan pesan-error">Belum ada model di folder <code>models/</code>. Jalankan notebook training dulu.</p>
+    {% endif %}
+
+    <section class="alat">
+      <div class="masukan">
+        <label id="dropzone" class="bingkai">
+          <input id="file-input" class="sembunyi" type="file" accept="image/jpeg,image/png,image/webp">
+          <img id="preview" alt="Foto yang dipilih" draggable="false" hidden>
+          <span id="dropzone-text"><strong>Pilih foto</strong> atau seret ke sini<small>JPG, PNG, atau WEBP, maksimal 8 MB</small><small class="laptop">Bisa juga ditempel dengan Ctrl+V</small></span>
+        </label>
+        <p id="ganti" class="kecil" hidden>Klik foto untuk menggantinya.</p>
+
+        <fieldset>
+          <legend>Model</legend>
+          {% if models|length > 1 %}
+          <label class="pilihan"><input type="radio" name="model" value="ensemble" checked><span>Ensemble<small>gabungan kedua model</small></span>{{ akurasi_uji("ensemble") }}</label>
+          {% endif %}
+          {% for key, name in models %}
+          <label class="pilihan"><input type="radio" name="model" value="{{ key }}" {% if models|length == 1 %}checked{% endif %}><span>{{ name }}</span>{{ akurasi_uji(key) }}</label>
+          {% endfor %}
+        </fieldset>
+
+        <label class="pilihan setir"><input id="rhd" type="checkbox"><span>Mobil setir kanan<small>Data latih berisi mobil setir kiri. Centang ini supaya foto dibalik dulu, lalu label tangan kiri dan kanan ditukar lagi. Masih percobaan.</small></span></label>
+
+        <button id="predict-btn" type="button" disabled>Deteksi perilaku</button>
+        <p id="error" class="pesan pesan-error" role="alert" hidden></p>
+      </div>
+
+      <div id="result-card" class="keluaran" aria-live="polite">
+        <div id="daftar">
+          <h2>10 perilaku yang dikenali</h2>
+          <ul class="daftar">
+            {% for r in ["bahaya", "waspada", "aman"] %}{% for c in classes if c.risk == r %}
+            <li>{{ rambu(c) }}<span>{{ c.label }}</span></li>
+            {% endfor %}{% endfor %}
+          </ul>
+          <p class="kecil">Rambu merah berarti bahaya, kuning waspada, biru aman. Tingkat risiko dibuat khusus untuk aplikasi ini.</p>
+        </div>
+        <div id="results" hidden></div>
+      </div>
+    </section>
+
+    <section id="probabilitas" hidden>
+      <h2>Probabilitas tiap perilaku</h2>
+      <div class="geser tabel-bar" id="tabel-prob"></div>
+    </section>
+
+    <div class="dua">
+      <section id="cara-kerja">
+        <h2>Cara kerja</h2>
+        <dl>
+          <dt>Praproses</dt>
+          <dd>Foto diubah ke 224×224 piksel. Normalisasi piksel ada di dalam model, jadi caranya sama dengan saat training.</dd>
+          <dt>Klasifikasi</dt>
+          <dd>CNN hasil <em>transfer learning</em> dari ImageNet memberi probabilitas untuk 10 perilaku, dan yang tertinggi jadi tebakan. Ensemble merata-rata probabilitas kedua model dulu.</dd>
+          <dt>Grad-CAM</dt>
+          <dd>Gradien probabilitas kelas terhadap feature map konvolusi terakhir dipakai untuk mewarnai foto. Bagian merah paling memengaruhi tebakan.</dd>
+          {% if data_model %}
+          <dt>Di browser</dt>
+          <dd>Kedua model dijalankan langsung di browser dengan TensorFlow.js, jadi foto tidak dikirim ke server.</dd>
+          {% endif %}
+        </dl>
+      </section>
+      <section id="batasan">
+        <h2>Batasan</h2>
+        <ul class="teks">
+          <li>Model belajar dari foto sisi penumpang di mobil setir kiri. Foto dari sudut lain, misalnya webcam dari depan, kemungkinan besar salah ditebak.</li>
+          <li>Dataset hanya berisi 26 pengemudi, jadi variasi orang dan mobilnya terbatas.</li>
+          <li>Model selalu memilih satu dari 10 perilaku, termasuk untuk foto yang bukan pengemudi.</li>
+        </ul>
+      </section>
+    </div>
+{% endblock %}
+
+{% block skrip %}<script>window.AKURASI_BEDA = {{ akurasi_beda | tojson }};</script>
+  {% if data_model %}<!-- Versi GitHub Pages -->
+  <script>window.DATA_MODEL = {{ data_model | tojson }};</script>
+  <script src="{{ url_for('static', filename='js/prediksi_browser.js') }}" type="module"></script>
+  {% endif %}
+  <!-- blocking="render": halaman digambar setelah hasil terakhir dipulihkan, supaya daftar rambu tidak berkedip dulu -->
+  <script src="{{ url_for('static', filename='js/main.js') }}" defer blocking="render"></script>{% endblock %}

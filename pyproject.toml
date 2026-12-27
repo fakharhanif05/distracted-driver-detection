@@ -1,0 +1,31 @@
+[project]
+name = "distracted-driver-detection"
+version = "0.1.0"
+description = "Deteksi perilaku pengemudi terdistraksi dari citra kamera dasbor (UAP Praktikum Machine Learning 2026)"
+readme = "README.md"
+requires-python = ">=3.11,<3.13"
+dependencies = [
+    "flask>=3.0",
+    # Harus sama dengan versi di Kaggle (models/metrics.json), supaya file .keras bisa di-load.
+    "tensorflow==2.21.0",
+    "keras==3.13.2",
+    "numpy",
+    "pillow",
+    "matplotlib",
+]
+
+[project.optional-dependencies]
+# Hanya dipakai kalau mau menjalankan notebook training di laptop sendiri.
+train = [
+    "pandas",
+    "scikit-learn",
+    "seaborn",
+    "jupyter",
+]
+
+[tool.pdm]
+distribution = false
+
+[tool.pdm.scripts]
+web = "python app/app.py"
+docs = "python scripts/buat_docs.py"
